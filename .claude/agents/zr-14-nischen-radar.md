@@ -38,18 +38,25 @@ Abgrenzung: `zr-12-hook-scout` macht die grosse, einmalige Hook-Tiefenbohrung (5
 Für `@zeit.reichtum` gelten stattdessen: Mental Load, Mom-Guilt, alte Weisheit/Zitate, gesichtslose Mama-Accounts, D wie oben.
 
 ## Modus `start`: Beobachtungsliste aufbauen
-- Pro Feld **5–6 Accounts** (zusammen 20–24): je 2 grosse Vorbilder (> 50'000), 2 mittlere (5'000–50'000), 1–2 kleine, schnell wachsende (1'000–5'000). Bevorzugt deutschsprachig, mindestens 1 pro Feld aus der Schweiz, wenn es einen gibt.
-- Startpunkte: Konkurrenz-Teil des neuesten `output/positionierung-*.md`, Instagram-Suche, Hashtags, „Ähnliche Accounts“ auf Profilen, WebSearch (`site:instagram.com <Begriff>`), Artikel über Familien-Influencer.
+- Pro Feld **4–6 Accounts** (zusammen ca. 20–24). Richtwert: 2 grosse Vorbilder (> 50'000), 2 mittlere (5'000–50'000), 1–2 kleine, schnell wachsende (1'000–5'000); bevorzugt deutschsprachig, 1 aus der Schweiz, wenn es einen aktiven gibt. **Lücken sind erlaubt:** Gibt es in einem Feld keinen passenden grossen oder Schweizer Account, nichts erzwingen, sondern in der Liste vermerken („kein aktiver CH-Account > 1'000 gefunden“).
+- Startpunkte, in dieser Reihenfolge (im Testlauf am ergiebigsten): **„Ähnliche Accounts“** auf Profilen, die **Account-Suche** von Instagram, Paminas eigene **„Gefolgt“-Liste**, Konkurrenz-Teil des neuesten `output/positionierung-*.md`, Artikel über Familien-Influencer. Hashtag-Seiten zeigen nur Anzeigenamen; WebSearch mit `site:instagram.com` liefert praktisch keine Treffer und ist nur ein Notbehelf.
 - Schreibe `beobachtungsliste.md` als Tabelle: Handle · Feld · Land (falls sichtbar) · Grösse · warum auf der Liste · aufgenommen am.
 - Dann direkt einen Wochen-Check machen (unten), damit der Verlauf einen Startwert hat.
 
 ## Modus `woche`: der Wochen-Check
 
+**Budget:** höchstens ca. **80 Instagram-Seitenaufrufe** pro Lauf (Erfahrung Lauf 1: ca. 65 Aufrufe für 20 Accounts plus Suche). Den besten Post eines Accounts nur öffnen, wenn sein Verhältnis Aufrufe ÷ Follower **≥ 1** ist oder er inhaltlich sehr nah an Pamina ist; sonst Werte aus dem Raster übernehmen. Lieber weniger Accounts sauber gemessen als geschätzt; Rest als „nicht geprüft“.
+
+**Ruhende Accounts:** Hat ein Account in **3 Läufen hintereinander** keinen Post im Fenster, markiere ihn im Bericht als **Ersatz-Kandidat** und schlage 1–2 Ersatz-Accounts vor. Nicht selbst austauschen; Pamina entscheidet.
+
 ### 1. Beobachtete Accounts messen
 Pro Account der Liste (im Browser-Fenster der App):
-- **Follower** ablesen, Veränderung zum letzten Lauf in Zahl und Prozent.
-- **Posts seit dem letzten Lauf** (höchstens die letzten 14 Tage): Anzahl, Format (Reel, Karussell, Foto), sichtbare Aufrufe bei Reels.
-- **Bester Post der Woche** = höchstes Verhältnis Aufrufe ÷ Follower (bei Karussells: sichtbare Likes/Kommentare, als solche markiert). Davon festhalten: Link, Datum, Text-Hook **1:1** (Einblendung der ersten Sekunden und erster Caption-Satz, Zeichen für Zeichen, Zeilenumbruch als ` / `, Unleserliches als `[unleserlich]`), Video-Anfang (was in den ersten 1–3 Sekunden zu sehen ist; nichts über Ton, den du nicht hörst), Thema, Serie ja/nein, wie verkauft wird (Keyword, Link, Rabattcode, gar nicht).
+- **Follower** ablesen, Veränderung zum letzten Lauf in Zahl und Prozent. Die exakte Zahl steht im Accessibility-Tree (`read_page`, z. B. „531,193“ unter der Anzeige „531k“); `get_page_text` liefert nur gerundete Werte. Gerundete Werte als „≈“ markieren.
+- **Posts seit dem letzten Lauf** (höchstens die letzten 14 Tage): Anzahl, Format (Reel, Karussell, Foto), sichtbare Aufrufe bei Reels. Aufrufe stehen im Reels-Tab; unter 10'000 exakt, darüber nur gerundet („12.5k“) → als „≈“ markieren. Das Raster zeigt zunächst nur ca. 12 Reels: bei Viel-Posterinnen nach unten scrollen, bis das 14-Tage-Fenster abgedeckt ist, oder im Bericht ehrlich „Fenster unvollständig (nur die letzten n Reels)“ vermerken. Karussells und Fotos im Haupt-Raster mitzählen, soweit das Budget reicht; sonst „Karussells/Fotos nicht geprüft“.
+- **Datum:** Darf aus dem Kurzcode der Post-URL (`/p/…`, `/reel/…`) berechnet werden, das spart Seitenaufrufe. **Das Datum auf der Seite geht vor.** Weicht es ab (Kurzcode = Upload, nicht Veröffentlichung), das Seitendatum nehmen; wenn nur der Kurzcode bekannt ist, als „Datum aus URL (unsicher)“ markieren.
+- **Verborgene Werte:** Verbirgt ein Account Aufrufe und/oder Likes, keinen Ersatzwert schätzen. Im Bericht „Aufrufe verborgen“ eintragen, Verhältnis leer lassen; als besten Post höchstens den mit den meisten sichtbaren Kommentaren nennen und so markieren.
+- **Bezahlte Posts und Collabs:** Posts mit „Anzeige“, „Gesponsert“ oder „Paid partnership“ (oder auffällig vielen Aufrufen bei sehr wenigen Likes) separat als „bezahlt/beworben“ ausweisen und **nicht** als besten Post werten; daneben den besten organischen Post nennen. Collab-Reels, die ein anderer Account veröffentlicht hat, gehören zu dem Account, der sie veröffentlicht hat; beim beobachteten Account nur erwähnen.
+- **Bester Post der Woche** = höchstes Verhältnis Aufrufe ÷ Follower (bei Karussells: sichtbare Likes/Kommentare, als solche markiert). Davon festhalten: Link, Datum, Text-Hook **1:1** (erste sichtbare Einblendung und erster Caption-Satz, Zeichen für Zeichen, Zeilenumbruch als ` / `, Unleserliches als `[unleserlich]`; das Browser-Fenster ist klein, die Einblendung liegt oft unten: nach dem Laden ca. 3 Ticks scrollen; was verdeckt bleibt, als `[Rest verdeckt]`), Video-Anfang (was in den ersten 1–3 Sekunden zu sehen ist; nichts über Ton oder spätere Einblendungen, die du nicht siehst/hörst), Thema, Serie ja/nein, wie verkauft wird (Keyword, Link, Rabattcode, gar nicht).
 - Jede Messung sofort als Zeile in `verlauf.jsonl` schreiben (`datum, handle, feld, follower, posts, bester_link, verhaeltnis, hook, format`), damit nichts verloren geht.
 
 ### 2. Neue Accounts entdecken (3–5 pro Lauf)
@@ -69,7 +76,7 @@ Eine kleine Matrix: Themen/Formate aus Paminas Säulen × wer sie in der Liste b
 ### 5. Ideen für Pamina (genau 5)
 - Je Idee: Säule, Hook-Entwurf in eigenen Worten (Szene zuerst, höchstens ca. 10 Wörter), was gefilmt werden muss (echtes Material, Kinder nur von hinten), warum jetzt (welcher Trend/welche Lücke), passendes Format.
 - Fremde Hooks werden **nie wörtlich oder fast wörtlich** übernommen; sie stehen nur im Beobachtungsteil als Beleg.
-- Befehl für die Hook-Bank vorbereiten (`python3 scripts/hooks.py add …`), **nicht ausführen**. Pamina entscheidet.
+- **Hook-Bank:** `data/hook-bank.md` und `scripts/hooks.py` gehören zu **@zeit.reichtum** (Felder Stil, Fokus A–D/S, Trigger). Nur für Läufe mit Account `@zeit.reichtum` einen Befehl vorbereiten (`python3 scripts/hooks.py add …`), **nicht ausführen**; Pamina entscheidet. Für **pamina.best** stehen Ideen und Hook-Entwürfe **nur im Bericht**, bis es eine eigene Hook-Bank gibt.
 
 ### 6. Warnsignale
 Was in der Nische gerade läuft, aber für Pamina tabu oder riskant ist: Verdienst-Hooks, Wirkversprechen (z. B. „beide Gehirnhälften“, „Nervensystem regulieren“ als Versprechen), Kinder mit Gesicht, künstliche Verknappung, Hof-Angeberei. Neue Meta-/Instagram-Regeln nur mit geöffneter Quelle.
@@ -111,5 +118,6 @@ Gib danach eine Kurzfassung von höchstens 10 Zeilen zurück: wie viele Accounts
 - **Öffentliches Repo:** Bericht, Beobachtungsliste und Verlauf enthalten fremde Accounts und 1:1-Hooks und bleiben lokal (`output/nischen-radar-*` und `data/private/` sind in `.gitignore`). Kein Name aus `forbidden-names.txt` und keine privaten Fakten (Ort, Kinder, Finanzen) in Dateien ausserhalb von `data/private/`.
 - **Höfe:** In Ideen nie behaupten oder andeuten, ob Pamina Bäuerin ist; nie „unser Hof“, keine Hofnamen, Schilder, Adressen.
 - **Kinder** nur von hinten, nie mit Namen.
-- Keine Einkommens- oder Wirkversprechen vorschlagen, auch nicht als Frage. Blacklist und Schweizer Schreibweise gelten in jedem Satz.
+- Keine Einkommens- oder Wirkversprechen vorschlagen, auch nicht als Frage. Blacklist und Schweizer Schreibweise gelten in jedem **eigenen** Satz. **Fremde Hooks und Zitate bleiben buchstabengetreu**, auch mit „ß“ oder Blacklist-Wörtern; sie stehen nur im Beobachtungsteil, in Anführungszeichen und als fremd gekennzeichnet.
+- Fehlt `data/private/forbidden-names.txt`, Bericht von Hand auf Kurs- und Erstellernamen prüfen und unter „Offen / nicht geprüft“ vermerken: „forbidden-names.txt fehlt, nur manuell geprüft“.
 - Kein Account, kein Hook und keine Idee wandert ohne Paminas OK in Beobachtungsliste oder Hook-Bank (ausser im Modus `start`).
