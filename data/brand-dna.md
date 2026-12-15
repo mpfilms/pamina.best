@@ -34,13 +34,17 @@ Alle Agenten lesen diese Datei zuerst. Antworte immer auf Deutsch (Bild-/Video-P
 
 Verkauft wird in Storys und DMs, nicht im Feed. Feed-Reels bauen Vertrauen und Reichweite auf.
 
+**Rhythmus (Pamina, 15.12.2026):** pro Woche 5 Reels (Mo, Di, Do, Fr, So) und 2 Karussells (Mi „Waldspiel der Woche“, Sa), je 19:30. Storys postet Pamina selbst. Karussells bringen bei kleinen Kanälen weniger neue Leute als Reels, dafür mehr Speichern und Teilen.
+
+**Schrift (Pamina, 15.12.2026):** Montserrat Bold Italic für Hooks und Überschriften (wie auf Paminas bisherigen Reels), Montserrat Regular für längeren Text. Keine Serifenschrift (Playfair gehört zu @zeit.reichtum), nicht die Instagram-Schrift „Strong“.
+
 ## Was im Bild sein darf
 - **Echtes Video zuerst.** Pamina filmt Wald, Unterholz, Wege, Hof, Tiere, Wetter. B-Roll mit Text-Hook ist das Hauptformat (Hook-Recherche 15.12.2026: 17 von 36 viralen Reels der Nische sind B-Roll ohne sprechendes Gesicht).
 - **Kinder nur von hinten**, nie Gesichter, nie Namen, keine Schilder, Hofnamen oder Adressen.
 - **Hof neutral:** keine Aussage dazu, wem der Hof gehört. Also kein „unser Hof“, „unsere Kühe“, „wir als Bauernfamilie“; stattdessen „auf dem Hof“, „heute im Stall“, „draussen bei den Tieren“. Keine Hofarbeit als eigene ausgeben.
 - **Kein Weihnachten, kein Advent als eigenes Familienleben** (Entscheid Pamina, Grund privat). Kein Christbaum, kein Adventskalender, keine Weihnachtsbräuche. Winter, Dunkelheit, Jahresende und Wald im Dezember sind ok.
 - **Sprech-Reels** (Pamina spricht in die Kamera) sind ein Test, kein Muss: höchstens 1 pro Woche, gekoppelt an „Mein Weg“, kurz, gern beim Gehen im Wald.
-- **KI-Bilder und KI-Videos** nur ergänzend (Story-Hintergründe, Szenen, die nicht filmbar sind) und immer ehrlich: Instagram bekommt beim Veröffentlichen automatisch die Kennzeichnung „KI-Info“ (`publish.py`, aus nur mit `KI-Kennzeichnung: nein` im Post bei echten Aufnahmen). Etwa 1 von 4–5 Reels darf einen KI-Hook haben, danach Schnitt auf echtes Material. **Offen (RÜCKFRAGE):** ob ein KI-Avatar Paminas Gesicht von vorne zeigen darf. Bis dahin: nur von hinten, mit dieser wörtlichen Beschreibung (maschinell geprüft):
+- **KI-Bilder und KI-Videos** nur ergänzend (Story-Hintergründe, Szenen, die nicht filmbar sind) und immer ehrlich: Instagram bekommt beim Veröffentlichen automatisch die Kennzeichnung „KI-Info“ (`publish.py`, aus nur mit `KI-Kennzeichnung: nein` im Post bei echten Aufnahmen). Etwa 1 von 4–5 Reels darf einen KI-Hook haben, danach Schnitt auf echtes Material. **KI-Avatar darf Paminas Gesicht zeigen** (Pamina, 15.12.2026), immer als KI gekennzeichnet und nur zusätzlich zu echten Auftritten. Das Gesicht entsteht in Paminas Bild-App aus ihrem Referenzfoto; Fotos von ihr kommen nie ins Repo. Für KI-Bilder von hinten gilt weiter diese wörtliche Beschreibung (maschinell geprüft):
   > the same woman, seen only from behind: fair skin, shoulder-length straight medium-brown hair with warm light-brown highlights and a center part, slim build of average height, no glasses; her face is never visible, no profile, she is turned away from the camera
 - Jeder KI-Foto- und Video-Prompt enthält „no text, no logos“ und nennt die Auflösung: Video „vertical 9:16, 1080x1920 resolution (Full HD)“, Foto „high resolution, 1080x1920 or larger“. Keine Palmen, Meerstrände oder Berge, die es in der Region nicht gibt.
 
@@ -55,7 +59,7 @@ Verkauft wird in Storys und DMs, nicht im Feed. Feed-Reels bauen Vertrauen und R
 - Ehrliche Geschichte: Ich habe einen Weg gesucht, mir neben den Kindern etwas Eigenes aufzubauen, und probiere das gerade selbst aus.
 - **Keine Zahlen ohne Beleg:** keine Einkommens-, Mitglieder- oder Zeitversprechen. Persönliche Fakten nur aus `data/private/positionierung-fakten.md` (nicht im Repo) oder von Pamina bestätigt. Erst mit echten, belegten Ergebnissen und dann mit „Einzelfall, kein Ergebnisversprechen“.
 - **Kennzeichnung:** Jede Caption beginnt mit „Werbung 🤍“ und endet mit einem Folge-Satz aus `data/wording.md`. Jede DM mit Link enthält einen Affiliate-Hinweis.
-- **Keyword für DMs:** offen (RÜCKFRAGE). Vorschlag aus der Positionierung: „WEG“, damit es sich von „START“ bei @zeit.reichtum unterscheidet. Bis Pamina es in der Meta-Inbox eingerichtet hat, kein Keyword-CTA verwenden.
+- **Keyword für DMs: „WEG“** (Pamina, 15.12.2026), nie „START“ (das gehört zu @zeit.reichtum). Erst verwenden, wenn Pamina es in der Meta-Inbox eingerichtet hat (`data/meta-automation.md`); bis dahin kein Keyword-CTA.
 - **Engagement:** keine Kommentar-Gruppen (Pods). Echte Gespräche: in den ersten 30 Minuten auf jeden Kommentar antworten; Kollab-Posts eher mit Accounts, die das Publikum, aber nicht das Angebot teilen (Wald-Mamas, Ausflugs-Accounts, Hof-Familien).
 - Captions: 2–3 Suchbegriffe natürlich im Text („Waldspiele mit Kindern“, „Familienzeit draussen“, „Nebeneinkommen als Mama“), höchstens 2–3 Hashtags, kein Stichwort-Block.
 
