@@ -7,7 +7,7 @@
 Ablauf
 - Video: aus dem Monats-Pool (media.py video-pick: Fokus passend, höchstens 3×, 10 Tage Pause) oder --video.
   Variante „spiegel“ = links/rechts gespiegelt, „ausschnitt“ = gespiegelt + leicht hineingezoomt.
-- Text: Einblendungen von Agent 3 im Look der Slides (Playfair Display / Montserrat, einfarbig ohne Schatten, keine Karte). Farbe automatisch: Creme, auf hellem Hintergrund Dunkelbraun, bei unruhigem Hintergrund Creme mit weichem Schleier.
+- Text: Einblendungen von Agent 3 im Look der Slides (Montserrat Bold Italic / Montserrat, einfarbig ohne Schatten, keine Karte). Farbe automatisch: Creme, auf hellem Hintergrund Dunkelbraun, bei unruhigem Hintergrund Creme mit weichem Schleier.
   Typ A „Ein Satz“ (9 s): Einblendungen nacheinander, Hook ab Frame 1.
   Typ B „Schichten“ (10 s): Überschrift ab Frame 1, Textbox ab 1,0 s, Schlusszeile ab 6,0 s; alles bleibt stehen.
   Reels haben nie eine Glas-Karte (die gibt es nur bei Karussells und Stories).

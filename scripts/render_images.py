@@ -316,15 +316,16 @@ PALETTE = {
     "muted": (122, 106, 92),
 }
 FONT_FILES = {  # (Dateinamen, Gewicht der variablen Schrift)
-    "head": (["PlayfairDisplay-VariableFont_wght.ttf", "PlayfairDisplay-Bold.ttf"], 700),
-    "accent": (["PlayfairDisplay-Italic-VariableFont_wght.ttf", "PlayfairDisplay-Italic.ttf"], 500),
+    # pamina.best (Pamina, 15.12.2026): Montserrat Bold Italic wie auf ihren bisherigen Reels, keine Serifenschrift
+    "head": (["Montserrat-Italic-VariableFont_wght.ttf", "Montserrat-BoldItalic.ttf"], 750),
+    "accent": (["Montserrat-Italic-VariableFont_wght.ttf", "Montserrat-SemiBoldItalic.ttf"], 600),
     "text": (["Montserrat-VariableFont_wght.ttf", "Montserrat-Regular.ttf"], 400),
     "bold": (["Montserrat-VariableFont_wght.ttf", "Montserrat-SemiBold.ttf"], 650),
     "small": (["Montserrat-Italic-VariableFont_wght.ttf", "Montserrat-Italic.ttf"], 400),
 }
 FONT_FALLBACK = {
-    "head": "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
-    "accent": "/System/Library/Fonts/Supplemental/Georgia Italic.ttf",
+    "head": "/System/Library/Fonts/Supplemental/Arial Bold Italic.ttf",
+    "accent": "/System/Library/Fonts/Supplemental/Arial Italic.ttf",
     "text": "/System/Library/Fonts/Supplemental/Arial.ttf",
     "bold": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "small": "/System/Library/Fonts/Supplemental/Arial Italic.ttf",

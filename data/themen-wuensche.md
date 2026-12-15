@@ -9,5 +9,5 @@ Hier trägst du Themen ein, die im Plan vorkommen sollen. Eine Zeile pro Thema, 
 
 | Thema | Format | Pro 14 Tage | Wochentage | Hinweise |
 |---|---|---|---|---|
-| Mein Weg (Serie): „Mein Weg, Woche X“ | beliebig | 2 | So | Nur Fakten, die Pamina für diese Woche mitgibt; fehlen sie, RÜCKFRAGE statt erfinden. Keine Zahlen ohne Beleg. |
-| Waldspiel der Woche (Serie, Folge X) | Reel | 2 | | Beim echten Spielen gefilmt, Kinder von hinten, ohne Wirkversprechen. |
+| Mein Weg (Serie): „Mein Weg, Woche X“ | Reel | 2 | Di | Nur Fakten, die Pamina für diese Woche mitgibt; fehlen sie, RÜCKFRAGE statt erfinden. Keine Zahlen ohne Beleg. |
+| Waldspiel der Woche (Serie, Folge X) | Karussell | 2 | Mi | Beim echten Spielen gefilmt, Kinder von hinten, ohne Wirkversprechen. |

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Hook-Bank für pamina.best (data/hook-bank.md) – deterministischer Teil des Skills hook-generator.
 
-  hooks.py check "Hook" [--stil spiegel|leuchtturm] [--box "Textbox (Typ B)"]
+  hooks.py check "Hook" [--stil broll|sprech|karussell] [--box "Textbox (Typ B)"]
                                                      Hook prüfen (Blacklist, Namen, ss, Länge, Dubletten)
-  hooks.py add --stil spiegel --fokus Z --trigger Paradoxon --einstieg Kontrast --typ A "Hook"
+  hooks.py add --stil broll --fokus Z --trigger Paradoxon --einstieg Kontrast --typ A "Hook"
                                                      in die Bank aufnehmen (nur ohne FAIL)
-  hooks.py list [--fokus B] [--stil spiegel] [--frei] Bank anzeigen
+  hooks.py list [--fokus Z] [--stil broll] [--frei] Bank anzeigen
   hooks.py open                                      offene Plan-Slots + passende freie Hooks
   hooks.py use H007 T05-R1                           Hook in den Plan übernehmen, als verplant markieren
   hooks.py messen H007 --hold 62 --speichern 14 --teilen 5 --start 3
@@ -25,7 +25,7 @@ BANK = ROOT / "data" / "hook-bank.md"
 sys.path.insert(0, str(ROOT / "scripts"))
 import plan  # noqa: E402
 
-STILE = {"spiegel": "Spiegel", "leuchtturm": "Leuchtturm"}
+STILE = {"broll": "B-Roll", "sprech": "Sprech", "karussell": "Karussell"}  # pamina.best (Plan-Spalte „Stil“)
 FOKUS = ["Z", "W", "S"]  # pamina.best: Z Draussen/Zeit statt Zeug · W Mein Weg · S Waldspiel der Woche
 TRIGGER = ["Paradoxon", "Validierung", "Umdeutung"]
 EINSTIEGE = [
@@ -134,13 +134,17 @@ def check(hook, stil=None, box=None, skip_id=None):
     if len(sents) > 2:
         fails.append(f"Hook: {len(sents)} Sätze – maximal 2")
     words = len(text.split())
-    if words > HOOK_FAIL and stil != "leuchtturm":
+    if words > HOOK_FAIL:
         fails.append(f"Hook: {words} Wörter – über {HOOK_FAIL} passt nicht in die erste Einblendung")
     elif words > HOOK_WARN:
-        hint = "Brücke in Einblendung 2 verschieben" if stil == "leuchtturm" else "kürzen"
+        hint = "kürzen"
         warns.append(f"Hook: {words} Wörter – ideal sind höchstens {HOOK_WARN} ({hint})")
-    if stil == "spiegel" and re.search(r"(seneca|marc aurel|epiktet|sagte|sprach)", low):
-        warns.append("Spiegel-Hooks enthalten keine bekannten Zitate")
+    if re.search(r"(seneca|marc aurel|epiktet|salomo|sinngemäss)", low):
+        warns.append("pamina.best arbeitet nicht mit Zitaten alter Denker (Markenzeichen von @zeit.reichtum)")
+    if re.search(r"\b(advent|weihnacht|christbaum|nikolaus)", low):
+        fails.append("Kein Weihnachten/Advent bei pamina.best")
+    if re.search(r"\b(start)\b", low):
+        warns.append("„START“ ist das Keyword von @zeit.reichtum, pamina.best nutzt „WEG“")
     if box is not None:
         b = box.strip()
         content_rules(b, "Textbox", fails, warns)
@@ -179,10 +183,6 @@ def cmd_add(a):
     if report(a.hook, fails, warns) == "FAIL":
         print("Nicht aufgenommen.")
         return 1
-    if a.stil == "spiegel" and a.trigger not in TRIGGER:
-        sys.exit(f"Spiegel braucht --trigger {'|'.join(TRIGGER)}")
-    if a.stil == "leuchtturm" and len(a.trigger) < 5:
-        sys.exit("Leuchtturm braucht --trigger mit Quelle, z. B. \"Seneca, Epistulae morales 1,1\"")
     rows = read_bank()
     nr = max([int(r["id"][1:]) for r in rows] + [0]) + 1
     hid = f"H{nr:03d}"

@@ -11,19 +11,15 @@
   plan.py kalender [--anker 2026-11-09] [--von 2026-11-11] [--bis 2026-11-30] [--md DATEI]
                                   Plan auf echte Daten legen (Anker = Montag von Plan-Tag 1, wird gemerkt)
 
-Regeln (Wochenrhythmus, gilt für Woche 1 = Tag 1-7 und Woche 2 = Tag 8-14):
-- Start Montag, Tag 7 und 14 = Sonntag (Sunday Mode).
-- Karussell-Tage = Tag 3 und 6 jeder Woche (Tag 3, 6, 10, 13): 1 Morgen-Reel (06:45) + 1 Karussell (12:30).
-- Alle anderen Tage: Morgen-Reel (06:45) + Abend-Reel (20:00). → 12 Reels + 2 Karussells pro Woche.
-- Jeden Tag 2 Story-Sequenzen (Pamina, 2026-11-19): Txx-SN = Nurture (08:30), Txx-SP = Verkauf/Pitch (20:30,
-  am Sonntag im ruhigen Sunday Mode). Dienstag und Samstag zusätzlich Txx-SE = Community-Erfolg (18:30, echter Erfolg
-  aus medien/erfolge/, jeder nur einmal; scripts/erfolg.py). Alte Slots Txx-S (eine Story pro Tag) bleiben lesbar.
-- Pro Tag je 1 Pitch und 1 Nurture im Feed, Reihenfolge wechselnd (ungerade Tage: erster Post Pitch).
-- Fokus rotiert A-D. Reels und Storys abwechselnd Leuchtturm/Spiegel (50/50, seit 20.11.2026; beide beginnen mit einer Szene). Karussells abwechselnd Leuchtturm/Spiegel.
-- Reel-Typ: Morgen-Reel (R1) = A „Ein Satz" (nur Hook, max. ca. 10 Wörter),
-  Abend-Reel (R2) = B „Schichten" (Überschrift + Textbox 20-35 Wörter + Schlusszeile; Caption kurz, ohne Wiederholung).
-- Slide-Design wechselt nur von Tag zu Tag: ungerade Tage „glas“ (sehr transparente Karte),
-  gerade Tage „ohne“ (Text direkt auf dem Foto).
+Regeln pamina.best (Pamina, 15.12.2026; gilt für Woche 1 = Tag 1-7 und Woche 2 = Tag 8-14):
+- Start Montag. Pro Tag genau 1 Feed-Post um 19:30: 5 Reels (Mo, Di, Do, Fr, So) + 2 Karussells (Mi, Sa).
+- Säulen (data/brand-dna.md): Z Draussen-Alltag „Zeit statt Zeug“ ca. 50 % · W Mein Weg ca. 35 % · S Waldspiel der Woche ca. 15 %.
+  Mo Z · Di W · Mi S (Karussell „Waldspiel der Woche“) · Do Z · Fr W (Sprech-Reel-Test) · Sa W in Woche 1, Z in Woche 2 · So Z.
+- Stil: B-Roll (echte Aufnahmen mit Text-Hook) · Sprech (Pamina spricht, Test 1× pro Woche) · Karussell.
+- Ausrichtung: Mein-Weg-Posts = Pitch (leiser Hinweis, Keyword erst, wenn in Meta eingerichtet), sonst Nurture.
+  Verkauft wird in Storys und DMs; Storys postet Pamina selbst, sie stehen nicht im Plan.
+- Reel-Typ: Z- und So-Reels = A „Ein Satz“ (nur Hook, max. ca. 10 Wörter), W-Reels = B „Schichten“.
+- Slide-Design wechselt nur von Tag zu Tag: ungerade Tage „glas“, gerade Tage „ohne“.
 """
 import datetime
 import json
@@ -36,11 +32,9 @@ PLAN = ROOT / "data" / "content-plan.md"
 WISHES = ROOT / "data" / "themen-wuensche.md"
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 FOCUS = {
-    "A": "Erschöpfung am Morgen / Funktionieren-Müssen",
-    "B": "Mental Load / Gedanken am Abend",
-    "C": "Fehlender Selbstwert",
-    "D": "Der Ausbruch / Die Erkenntnis",
-    "S": "Sunday Mode: Loslassen, Quality Time, durchatmen",
+    "Z": "Draussen-Alltag „Zeit statt Zeug“",
+    "W": "Mein Weg",
+    "S": "Waldspiel der Woche",
 }
 HEAD = "| Slot | Tag & Uhrzeit | Format & Typ | Fokus | Stil | Thema | Hook-Idee |"
 SEP = "|---|---|---|---|---|---|---|"
@@ -65,40 +59,31 @@ def slide_design(day):
     return "glas" if day % 2 else "ohne"
 
 
+FEED_TIME = "19:30"
+# Wochentag (0 = Montag) → (Format, Säule in Woche 1, Säule in Woche 2, Stil)
+WEEK = {
+    0: ("R", "Z", "Z", "B-Roll"),
+    1: ("R", "W", "W", "B-Roll"),
+    2: ("K", "S", "S", "Karussell"),
+    3: ("R", "Z", "Z", "B-Roll"),
+    4: ("R", "W", "W", "Sprech"),
+    5: ("K", "W", "Z", "Karussell"),
+    6: ("R", "Z", "Z", "B-Roll"),
+}
+
+
 def build_rows():
     rows = []
-    reel_n = carousel_n = 0
-
-    def row(slot, day, time, fmt, pitch, code, stil):
-        short = WEEKDAYS[(day - 1) % 7][:2]
-        focus = "Sunday Mode" if code == "S" else "–" if code == "-" else f"{code}) {FOCUS[code]}"
-        ausr = pitch if isinstance(pitch, str) else ("Pitch" if pitch else "Nurture")
-        rows.append({"slot": slot, "tag": f"Tag {day} · {short} · {time}",
-                     "fmt": f"{fmt} · {ausr}",
-                     "fokus": focus, "stil": stil, "thema": NO_THEME, "hook": OPEN})
-
     for day in range(1, 15):
-        sunday = (day - 1) % 7 == 6
-        first_pitch = day % 2 == 1
-        # Reel 1 (Morgen)
-        row(f"T{day:02d}-R1", day, "06:45", "Reel 1", first_pitch,
-            "S" if sunday else "ABCD"[reel_n % 4], "Spiegel" if reel_n % 2 == 1 else "Leuchtturm")
-        reel_n += 1
-        if day in CAROUSEL_DAYS:
-            row(f"T{day:02d}-K", day, "12:30", "Karussell", not first_pitch,
-                "ABCD"[(carousel_n + 1) % 4], "Leuchtturm" if carousel_n % 2 == 0 else "Spiegel")
-            carousel_n += 1
-        else:
-            row(f"T{day:02d}-R2", day, "20:00", "Reel 2", not first_pitch,
-                "S" if sunday else "ABCD"[reel_n % 4], "Spiegel" if reel_n % 2 == 1 else "Leuchtturm")
-            reel_n += 1
-        row(f"T{day:02d}-SN", day, STORY_NURTURE_TIME, "Story-Sequenz", False,
-            "S" if sunday else "ABCD"[(day + 2) % 4], "Spiegel" if day % 2 == 0 else "Leuchtturm")
-        row(f"T{day:02d}-SP", day, STORY_PITCH_TIME, "Story-Sequenz", True,
-            "S" if sunday else "ABCD"[(day + 3) % 4], "Spiegel" if day % 2 == 1 else "Leuchtturm")
-        if (day - 1) % 7 in ERFOLG_WEEKDAYS:
-            row(f"T{day:02d}-SE", day, STORY_ERFOLG_TIME, "Story-Erfolg", "Erfolg", "-", "Community")
-    rows.sort(key=lambda r: (r["slot"][:3], r["tag"].rsplit("· ", 1)[1]))
+        wd = (day - 1) % 7
+        kind, z1, z2, stil = WEEK[wd]
+        code = z1 if day <= 7 else z2
+        short = WEEKDAYS[wd][:2]
+        slot = f"T{day:02d}-R1" if kind == "R" else f"T{day:02d}-K"
+        fmt = "Reel 1" if kind == "R" else "Karussell"
+        ausr = "Pitch" if code == "W" else "Nurture"
+        rows.append({"slot": slot, "tag": f"Tag {day} · {short} · {FEED_TIME}", "fmt": f"{fmt} · {ausr}",
+                     "fokus": f"{code}) {FOCUS[code]}", "stil": stil, "thema": NO_THEME, "hook": OPEN})
     return rows
 
 
@@ -119,14 +104,15 @@ def parse_plan():
 
 def write_plan(rows):
     lines = [
-        "# 14-Tage-Content-Plan @zeit.reichtum",
+        "# 14-Tage-Content-Plan pamina.best",
         "",
-        "Start Montag · Tag 7 und 14 = Sonntag (Sunday Mode) · Erzeugt mit `python3 scripts/plan.py generate`.",
-        "Pro Woche: 12 Reels + 2 Karussells (Tag 3 und 6) + täglich 2 Story-Sequenzen (SN Nurture 08:30, SP Verkauf 20:30) + Di/Sa Community-Erfolg (SE 18:30).",
-        "Reel-Typ: Morgen-Reel (R1) = A „Ein Satz“, Abend-Reel (R2) = B „Schichten“ (Überschrift + Textbox + Schlusszeile).",
-        "Slide-Design: ungerade Tage „glas“ (sehr transparente Karte), gerade Tage „ohne“ (Text direkt aufs Foto).",
+        "Start Montag · erzeugt mit `python3 scripts/plan.py generate`.",
+        "Pro Woche: 5 Reels (Mo, Di, Do, Fr, So) + 2 Karussells (Mi, Sa), je 1 Feed-Post um 19:30. Storys postet Pamina selbst.",
+        "Säulen: Z Draussen-Alltag „Zeit statt Zeug“ · W Mein Weg · S Waldspiel der Woche (siehe `data/brand-dna.md`).",
+        "Stil: B-Roll (echte Aufnahmen mit Text-Hook) · Sprech (Pamina spricht, Test 1× pro Woche) · Karussell.",
+        "Slide-Design: ungerade Tage „glas“, gerade Tage „ohne“.",
         "Themen aus `data/themen-wuensche.md` verteilt `python3 scripts/plan.py themen`.",
-        "Einzelne Posts anfordern, z. B. „Reel 1 von Tag 5“ (Slot `T05-R1`), „Nurture-Story von Tag 2“ (`T02-SN`), „Verkaufs-Story von Tag 2“ (`T02-SP`), „Erfolgs-Story von Tag 2“ (`T02-SE`).",
+        "Einzelne Posts anfordern, z. B. „Reel von Tag 5“ (Slot `T05-R1`) oder „Karussell von Tag 3“ (`T03-K`).",
         "",
         HEAD,
         SEP,
@@ -166,12 +152,10 @@ def cmd_generate(force):
 
 
 def reel_typ(slot):
-    """Reel-Typ: Morgen-Reel (R1) = A „Ein Satz", Abend-Reel (R2) = B „Schichten". Sonst None."""
-    if slot.endswith("-R1"):
-        return "A"
-    if slot.endswith("-R2"):
-        return "B"
-    return None
+    """Reel-Typ: Mein-Weg-Reels (Di, Fr) = B „Schichten", alle anderen Reels = A „Ein Satz". Sonst None."""
+    if not re.search(r"-R\d$", slot):
+        return None
+    return "B" if (int(slot[1:3]) - 1) % 7 in (1, 4) else "A"
 
 
 def cmd_slot(arg):

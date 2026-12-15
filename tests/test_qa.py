@@ -188,34 +188,28 @@ class QA(unittest.TestCase):
 
 
 class Scripts(unittest.TestCase):
-    @unittest.skip("Plan-Raster von @zeit.reichtum, wird auf pamina.best umgestellt (15.12.2026)")
     def test_plan_slot_consistent_with_blueprint(self):
         out = subprocess.run([sys.executable, str(ROOT / "scripts" / "plan.py"), "slot", "T05-R1"],
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
         d = json.loads(out.stdout)
-        self.assertEqual((d["wochentag"], d["uhrzeit"], d["format"]), ("Freitag", "06:45", "Reel"))
+        self.assertEqual((d["wochentag"], d["uhrzeit"], d["format"], d["stil"], d["reel_typ"]),
+                         ("Freitag", "19:30", "Reel", "Sprech", "B"))
 
-    @unittest.skip("Plan-Raster von @zeit.reichtum, wird auf pamina.best umgestellt (15.12.2026)")
     def test_plan_blueprint_rules(self):
-        rows = [l for l in (ROOT / "data" / "content-plan.md").read_text(encoding="utf-8").splitlines() if l.startswith("| T")]
-        reels = [r for r in rows if "-R" in r.split("|")[1]]
-        self.assertEqual(len(reels), 24)  # 12 Reels pro Woche
-        self.assertEqual(len([r for r in rows if "-K " in r.split("|")[1] + " "]), 4)  # Tag 3, 6, 10, 13
-        slot = lambda r: r.split("|")[1].strip()
-        self.assertEqual(len([r for r in rows if slot(r).endswith("-SN") and "Nurture" in r]), 14)  # täglich Nurture-Story
-        self.assertEqual(len([r for r in rows if slot(r).endswith("-SP") and "Pitch" in r]), 14)  # täglich Verkaufs-Story
-        se = [slot(r) for r in rows if slot(r).endswith("-SE")]
-        self.assertEqual(se, ["T02-SE", "T06-SE", "T09-SE", "T13-SE"])  # Community-Erfolg Di + Sa
-        self.assertTrue(all("08:30" in r for r in rows if slot(r).endswith("-SN")))
-        self.assertTrue(all("20:30" in r for r in rows if slot(r).endswith("-SP")))
-        feed = [r for r in rows if "-S" not in slot(r)]
-        for d in range(1, 15):  # pro Tag genau 1 Pitch und 1 Nurture im Feed
-            day = [r for r in feed if f"| T{d:02d}-" in r]
-            self.assertEqual(sorted(r.split("|")[3].split("· ")[1].strip() for r in day), ["Nurture", "Pitch"])
-        for d in (7, 14):
-            self.assertTrue(all("Sunday Mode" in r for r in rows if f"| T{d:02d}-" in r and "-SE" not in r))
-        self.assertEqual(sum("Spiegel" in r.split("|")[5] for r in reels), 12)  # 50/50 seit 20.11.2026
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import plan
+        rows = plan.build_rows()
+        slots = [r["slot"] for r in rows]
+        self.assertEqual(len(slots), 14)  # 1 Feed-Post pro Tag
+        self.assertEqual([s for s in slots if s.endswith("-K")], ["T03-K", "T06-K", "T10-K", "T13-K"])  # Mi + Sa
+        self.assertEqual(len([s for s in slots if s.endswith("-R1")]), 10)  # 5 Reels pro Woche
+        self.assertFalse(any(plan.is_story(s) for s in slots))  # Storys postet Pamina selbst
+        self.assertTrue(all(r["tag"].endswith("19:30") for r in rows))
+        codes = [r["fokus"][0] for r in rows]
+        self.assertEqual((codes.count("Z"), codes.count("W"), codes.count("S")), (7, 5, 2))  # ca. 50/35/15
+        self.assertTrue(all(("Pitch" in r["fmt"]) == (r["fokus"][0] == "W") for r in rows))
+        self.assertEqual(sum(r["stil"] == "Sprech" for r in rows), 2)  # Sprech-Reel-Test 1x pro Woche
 
     def test_story_slots(self):
         sys.path.insert(0, str(ROOT / "scripts"))
