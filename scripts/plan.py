@@ -19,7 +19,7 @@ Regeln pamina.best (Pamina, 15.12.2026; gilt für Woche 1 = Tag 1-7 und Woche 2 
 - Ausrichtung: Mein-Weg-Posts = Pitch (leiser Hinweis, Keyword erst, wenn in Meta eingerichtet), sonst Nurture.
   Verkauft wird in Storys und DMs; Storys postet Pamina selbst, sie stehen nicht im Plan.
 - Reel-Typ: W-Reels (Di, Fr) = B „Schichten“, alle anderen Reels = A „Ein Satz“.
-- Slide-Design wechselt nur von Tag zu Tag: ungerade Tage „glas“, gerade Tage „ohne“.
+- Slide-Design: immer „foto“ (Text direkt aufs echte Foto, Weiss, roter Akzent).
 """
 import datetime
 import json
@@ -55,8 +55,8 @@ STORY_RE = re.compile(r"-S[NPEH]?$")
 
 
 def slide_design(day):
-    """Slide-Look pro Tag (nie gemischt innerhalb eines Tages)."""
-    return "glas" if day % 2 else "ohne"
+    """pamina.best (15.12.2026): immer „foto“ – Text direkt auf Paminas echtem Foto, Weiss, roter Akzent."""
+    return "foto"
 
 
 FEED_TIME = "18:30"
@@ -113,7 +113,7 @@ def write_plan(rows):
         "Pro Woche: 7 Reels (täglich 18:30) + 2 Karussells (Mi Waldspiel, Sa Mein Weg, je 12:30). Storys postet Pamina selbst.",
         "Säulen: Z Draussen-Alltag „Zeit statt Zeug“ · W Mein Weg · S Waldspiel der Woche (siehe `data/brand-dna.md`).",
         "Stil: B-Roll (echte Aufnahmen mit Text-Hook) · Sprech (Pamina spricht, Test 1× pro Woche) · Karussell.",
-        "Slide-Design: ungerade Tage „glas“, gerade Tage „ohne“.",
+        "Slide-Design: immer „foto“ (Text direkt aufs echte Foto, Montserrat Bold Italic in Weiss, roter Akzent).",
         "Themen aus `data/themen-wuensche.md` verteilt `python3 scripts/plan.py themen`.",
         "Einzelne Posts anfordern, z. B. „Reel von Tag 5“ (Slot `T05-R1`) oder „Karussell von Tag 3“ (`T03-K`).",
         "",

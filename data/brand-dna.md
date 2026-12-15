@@ -36,6 +36,8 @@ Verkauft wird in Storys und DMs, nicht im Feed. Feed-Reels bauen Vertrauen und R
 
 **Rhythmus (Pamina, 15.12.2026):** pro Woche 7 Reels (täglich 18:30) und 2 Karussells (Mi „Waldspiel der Woche“, Sa „Mein Weg“, je 12:30, damit zwei Posts nie gleichzeitig kommen). Storys postet Pamina selbst. Karussells bringen bei kleinen Kanälen weniger neue Leute als Reels, dafür mehr Speichern und Teilen.
 
+**Design (Pamina, 15.12.2026):** Text direkt auf Paminas echtem Foto oder Video (Slide-Design „foto“), Schrift in Weiss (#FFFFFF), Akzent im Rot ihrer Jacke (markierte Wörter rot hinterlegt), keine Karten, keine Erdton-Creme von @zeit.reichtum.
+
 **Schrift (Pamina, 15.12.2026):** Montserrat Bold Italic für Hooks und Überschriften (wie auf Paminas bisherigen Reels), Montserrat Regular für längeren Text. Keine Serifenschrift (Playfair gehört zu @zeit.reichtum), nicht die Instagram-Schrift „Strong“.
 
 ## Was im Bild sein darf

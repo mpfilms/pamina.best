@@ -38,7 +38,7 @@ import qa_check  # noqa: E402
 import render_images as ri  # noqa: E402
 
 W, H = 1080, 1920
-CREAM = (245, 239, 230)      # Standard: warmes Off-White
+CREAM = (255, 255, 255)      # pamina.best: Weiss (Name bleibt für den Code)
 DARK = (47, 38, 32)          # Dunkelbraun, wenn der Hintergrund hinter dem Text hell ist
 MIN_CONTRAST = 3.0           # WCAG für grosse Schrift; darunter kommt ein weicher Lese-Schleier
 LEN = {"A": 9.0, "B": 10.0}

@@ -580,7 +580,7 @@ def slot_fokus(slot):
     row = {r["slot"]: r for r in plan.parse_plan()}.get(slot)
     if not row:
         return None
-    m = re.match(r"^([A-D])\)", row["fokus"])
+    m = re.match(r"^([A-DZWS])\)", row["fokus"])
     return m.group(1) if m else "S"
 
 
@@ -654,7 +654,7 @@ def main():
     p = sub.add_parser("monat-init"); p.add_argument("monat", nargs="?")
     p = sub.add_parser("monat-status"); p.add_argument("monat", nargs="?")
     p = sub.add_parser("add-video"); p.add_argument("datei"); p.add_argument("--ort", required=True)
-    p.add_argument("--stimmung", default="ruhig"); p.add_argument("--fokus", choices=["A", "B", "C", "D", "S"])
+    p.add_argument("--stimmung", default="ruhig"); p.add_argument("--fokus", choices=["Z", "W", "S", "A", "B", "C", "D"])
     p = sub.add_parser("video-pick"); p.add_argument("slot"); p.add_argument("--datum")
     p = sub.add_parser("video-use"); p.add_argument("slot"); p.add_argument("id"); p.add_argument("variante")
     p.add_argument("--datum")

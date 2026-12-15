@@ -86,9 +86,9 @@ Folge mir für Zeit statt Zeug.
 
 | Einblendung | Timing | Schrift |
 |---|---|---|
-| 1 Hook | 0,0-3,5 s | Montserrat Bold Italic, #F5EFE6, zentriert, ohne Schatten |
-| 2 Erklärtext | 3,5-6,5 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #F5EFE6 |
-| 3 Verweis | 6,5-9,0 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #F5EFE6 |
+| 1 Hook | 0,0-3,5 s | Montserrat Bold Italic, #FFFFFF, zentriert, ohne Schatten |
+| 2 Erklärtext | 3,5-6,5 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #FFFFFF |
+| 3 Verweis | 6,5-9,0 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #FFFFFF |
 
 ## Agent 10 · Quality Assurance
 ✅ Keine Blacklist-Wörter

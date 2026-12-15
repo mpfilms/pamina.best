@@ -842,7 +842,7 @@ def run_checks(text, args, slug):
     # CapCut
     s9 = clean.get("9", "")
     g = R.group("CapCut-Vorgaben vollständig (Schrift, Farbe, Fade, Sicherheitsrand, keine Abdunkelung)")
-    for token in ["Montserrat Bold Italic", "#F5EFE6", "0,5 s", "60 %"]:  # Schrift pamina.best (15.12.2026)
+    for token in ["Montserrat Bold Italic", "#FFFFFF", "0,5 s", "60 %"]:  # Schrift pamina.best (15.12.2026)
         if token not in s9:
             R.fail(g, f"Agent 9: '{token}' fehlt")
     if "keine zusätzliche abdunkelung" not in s9.lower():

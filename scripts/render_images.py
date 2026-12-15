@@ -25,7 +25,7 @@ Bilder landen in output/<slot>/bild-1.jpg … ; mit --slides entstehen fertige S
             (--only ID,ID … einzelne Fotos, --redo vorhandene neu)
 --pool      Slides aus den Pool-Fotos, die Agent 6 unter „- **Pool:**“ nennt (keine neue API-Anfrage);
             Karussell 4:5 wird aus dem 9:16-Foto geschnitten, die Verwendung wird eingetragen
---design    glas | ohne | karte (Standard: aus dem Plan-Tag – ungerade Tage glas, gerade ohne)
+--design    foto | glas | ohne | karte (Standard pamina.best: foto = Text direkt aufs Foto, Weiss, roter Akzent)
 
 API-Schlüssel: GEMINI_API_KEY (oder GOOGLE_API_KEY) als Umgebungsvariable oder in .env.
 Exit-Code 1 bei Fehlern.
@@ -105,7 +105,7 @@ def parse_slides(clean):
     """Slides/Einblendungen aus Agent 2 & 3 → [{'nr', 'label', 'blocks': [(art, text)]}].
 
     Auszeichnung pro Zeile (Agent 3):  '# Überschrift'  |  '> Akzentzeile'  |  '**Quelle:** …'  |  Fliesstext.
-    Im Text: **fett** (Schlüsselwort), ==markiert== (salbeigrün hinterlegt), _Akzent_ (Playfair kursiv).
+    Im Text: **fett** (Schlüsselwort), ==markiert== (rot hinterlegt beim Design „foto“), _Akzent_ (Montserrat kursiv).
     Ältere Posts (ganze Zeile in *…*) werden als normaler Fliesstext gelesen.
     """
     slides, cur = [], None
@@ -451,11 +451,16 @@ def fit_scale(draw, fonts, slide, W, H, start):
 
 
 GLAS_BLUR = 3.5   # Weichzeichnung im Glas-Fenster, bewusst minimal (frühere Version: 18)
-DESIGNS = ("glas", "ohne", "karte")
+DESIGNS = ("foto", "glas", "ohne", "karte")  # „foto“ = pamina.best (15.12.2026)
 # Helle Schrift für „glas“ und „ohne“ (Creme wie in CapCut, #F5EFE6), dunkle für die alte deckende „karte“.
 LIGHT = {"h": (245, 239, 230), "k": (226, 205, 178), "s": (214, 202, 188), "n": (240, 233, 222),
          "b": (250, 245, 238), "m": (47, 38, 32), "a": (226, 205, 178), "line": (214, 202, 188),
          "q": (245, 239, 230)}
+# pamina.best: Text direkt aufs echte Foto, Weiss, Akzent im Rot ihrer Jacke („roter Becher“), Montserrat Bold Italic
+RED = (186, 64, 52)
+FOTO = {"h": (255, 255, 255), "k": (255, 255, 255), "s": (240, 236, 232), "n": (250, 248, 245),
+        "b": (255, 255, 255), "m": (255, 255, 255), "a": (255, 255, 255), "line": RED, "q": (255, 255, 255),
+        "marker": RED}
 DARK = {"h": PALETTE["head"], "k": PALETTE["accent"], "s": PALETTE["muted"], "n": PALETTE["text"],
         "b": PALETTE["head"], "m": PALETTE["head"], "a": PALETTE["accent"], "line": PALETTE["tape"],
         "q": PALETTE["head"]}
@@ -472,7 +477,7 @@ def draw_text(draw, laid, colors, y, W, marker=True, only_color=None):
                     nxt = i + 1 < len(line) and line[i + 1][1] == "m"
                     asc, desc = f.getmetrics()
                     draw.rounded_rectangle((x - 6, y + asc * 0.18, x + ww + (space if nxt else 0) + 6, y + asc + desc * 0.6),
-                                           6, fill=PALETTE["marker"])
+                                           6, fill=colors.get("marker", PALETTE["marker"]))
                 fill = only_color or colors[st]
                 if only_color is not None and st == "m":
                     fill = (0, 0, 0, 0)  # markiertes Wort steht auf dem Marker, braucht keinen Schatten
@@ -491,7 +496,7 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
     W, H = img.size
     img = img.convert("RGBA")
     cx0, cy0, cx1, cy1, pad, footer_h, avail_top, avail_bot = card_box(W, H)
-    colors = DARK if design == "karte" else LIGHT
+    colors = DARK if design == "karte" else FOTO if design == "foto" else LIGHT
 
     if design == "karte":
         img = Image.alpha_composite(img, Image.new("RGBA", img.size, (30, 22, 16, 38)))
@@ -514,7 +519,7 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
         d = ImageDraw.Draw(tint)
         d.rounded_rectangle((cx0, cy0, cx1, cy1), 22, fill=(30, 22, 16, alpha), outline=(245, 239, 230, 110), width=2)
         img = Image.alpha_composite(img, tint)
-    else:  # ohne: weicher Verlauf nur hinter dem Text, keine Fläche
+    else:  # ohne / foto: weicher Verlauf nur hinter dem Text, keine Fläche
         veil = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(veil).ellipse((cx0 - W * 0.15, avail_top - H * 0.04, cx1 + W * 0.15, avail_bot + H * 0.04),
                                      fill=(25, 18, 12, 95))
@@ -858,7 +863,7 @@ def main():
             sys.exit(f"Basisbild fehlt in {out_dir} (erst Bilder erzeugen oder --base angeben)")
         size = SLIDE_SIZE.get(args.aspect or FORMAT_ASPECT.get(fmt, "9:16"), (1080, 1350))
         m = re.match(r"T(\d\d)-", path.stem)
-        design = args.design or (plan.slide_design(int(m.group(1))) if m else "glas")
+        design = args.design or (plan.slide_design(int(m.group(1))) if m else "foto")
         written, warnings = render_slides(bases, slides, out_dir / "slides", size, design)
         print(f"Slide-Design: {design}")
         if pool_ids and m:
