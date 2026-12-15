@@ -1,8 +1,11 @@
 ---
 name: content-plan
-description: Erstellt oder aktualisiert den 14-Tage-Content-Plan für @zeit.reichtum (Start Montag, Sunday Mode an Tag 7 und 14, pro Woche 12 Reels + 2 Karussells an Tag 3 und 6, täglich 1 Story-Sequenz) als Tabelle mit Tag & Uhrzeit, Format & Typ, Fokus und kurzer Hook-Idee.
+description: Erstellt oder aktualisiert den 14-Tage-Content-Plan für pamina.best (Start Montag, pro Woche 5 Reels + 2 Karussells um 19:30, Säulen Z/W/S, Storys postet Pamina selbst) als Tabelle mit Tag & Uhrzeit, Format, Säule, Stil und kurzer Hook-Idee.
 argument-hint: "(optional) neu erzeugen"
 ---
+
+> **pamina.best (seit 15.12.2026):** Es gilt `data/brand-dna.md` vor allem, was unten steht. Aus der früheren @zeit.reichtum-Vorlage gelten hier **nicht**: Leuchtturm/Spiegel, Zitate alter Denker, Sunday Mode, Fokus A–D, Mental-Load-Küchenszenen, faceless Stillleben, Keyword „START“, Highlights/Verkaufs-Storys von @zeit.reichtum. Stattdessen: Säulen Z (Draussen-Alltag „Zeit statt Zeug“), W (Mein Weg), S (Waldspiel der Woche); Stile B-Roll, Sprech, Karussell; Paminas Ich-Form; echte Aufnahmen zuerst (Kinder nur von hinten, nie ihr Alter); Keyword „WEG“ erst, wenn in Meta eingerichtet; Schrift Montserrat Bold Italic; kein Weihnachten/Advent.
+
 
 # 14-Tage-Plan
 

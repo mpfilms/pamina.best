@@ -1,8 +1,11 @@
 ---
 name: hook-generator
-description: Erzeugt Hook-Varianten für @zeit.reichtum und pflegt den Hook-Vorrat (data/hook-bank.md) inkl. Messwerten aus den Insights. Drei Modi – Vorrat auffüllen („10 Spiegel-Hooks zu Fokus B"), offene Plan-Slots füllen („Hooks für den Plan"), A/B-Varianten für einen Post („3 Hook-Varianten für T05-R1"). Auch für „welche Hooks funktionieren?" (Auswertung). Nutzen bei Anfragen nach Hooks, Hook-Ideen oder Hook-Varianten.
+description: Erzeugt Hook-Varianten für pamina.best und pflegt den Hook-Vorrat (data/hook-bank.md) inkl. Messwerten aus den Insights. Drei Modi – Vorrat auffüllen („10 Spiegel-Hooks zu Fokus B"), offene Plan-Slots füllen („Hooks für den Plan"), A/B-Varianten für einen Post („3 Hook-Varianten für T05-R1"). Auch für „welche Hooks funktionieren?" (Auswertung). Nutzen bei Anfragen nach Hooks, Hook-Ideen oder Hook-Varianten.
 argument-hint: "vorrat [Anzahl] [Fokus] [Stil] [Typ] | plan | varianten T05-R1 | auswertung"
 ---
+
+> **pamina.best (seit 15.12.2026):** Es gilt `data/brand-dna.md` vor allem, was unten steht. Aus der früheren @zeit.reichtum-Vorlage gelten hier **nicht**: Leuchtturm/Spiegel, Zitate alter Denker, Sunday Mode, Fokus A–D, Mental-Load-Küchenszenen, faceless Stillleben, Keyword „START“, Highlights/Verkaufs-Storys von @zeit.reichtum. Stattdessen: Säulen Z (Draussen-Alltag „Zeit statt Zeug“), W (Mein Weg), S (Waldspiel der Woche); Stile B-Roll, Sprech, Karussell; Paminas Ich-Form; echte Aufnahmen zuerst (Kinder nur von hinten, nie ihr Alter); Keyword „WEG“ erst, wenn in Meta eingerichtet; Schrift Montserrat Bold Italic; kein Weihnachten/Advent.
+
 
 # Hook-Generator
 

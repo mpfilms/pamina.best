@@ -1,8 +1,11 @@
 ---
 name: woche-vorbereiten
-description: Bereitet zu Wochenbeginn die Fotos einer @zeit.reichtum-Woche vor – 18 Gemini-Fotos (2 pro Tag für Nurture- und Verkaufs-Story, an Karussell-Tagen zusätzlich 2 fürs Karussell, klar verschiedene Szenen) für Stories, Karussells und Reel-Titelbilder. Die Reel-Videos kommen aus dem Monats-Pool (Skill videos-monat). Nutzen bei „Woche vorbereiten“, „Bilder der Woche“.
+description: Bereitet zu Wochenbeginn die Fotos einer pamina.best-Woche vor – 18 Gemini-Fotos (2 pro Tag für Nurture- und Verkaufs-Story, an Karussell-Tagen zusätzlich 2 fürs Karussell, klar verschiedene Szenen) für Stories, Karussells und Reel-Titelbilder. Die Reel-Videos kommen aus dem Monats-Pool (Skill videos-monat). Nutzen bei „Woche vorbereiten“, „Bilder der Woche“.
 argument-hint: "2026-KW47 Plan-Woche 1" | (leer = nächste KW)
 ---
+
+> **pamina.best (seit 15.12.2026):** Es gilt `data/brand-dna.md` vor allem, was unten steht. Aus der früheren @zeit.reichtum-Vorlage gelten hier **nicht**: Leuchtturm/Spiegel, Zitate alter Denker, Sunday Mode, Fokus A–D, Mental-Load-Küchenszenen, faceless Stillleben, Keyword „START“, Highlights/Verkaufs-Storys von @zeit.reichtum. Stattdessen: Säulen Z (Draussen-Alltag „Zeit statt Zeug“), W (Mein Weg), S (Waldspiel der Woche); Stile B-Roll, Sprech, Karussell; Paminas Ich-Form; echte Aufnahmen zuerst (Kinder nur von hinten, nie ihr Alter); Keyword „WEG“ erst, wenn in Meta eingerichtet; Schrift Montserrat Bold Italic; kein Weihnachten/Advent.
+
 
 # Woche vorbereiten (Medien-Pool)
 

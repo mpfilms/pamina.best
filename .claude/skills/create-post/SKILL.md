@@ -1,8 +1,11 @@
 ---
 name: create-post
-description: Erstellt genau einen @zeit.reichtum-Post (Reel, Karussell, Nurture- oder Verkaufs-Story) über den sequenziellen 11-Agenten-Workflow, z. B. "Reel 1 von Tag 5", "Karussell von Tag 3", "Story-Sequenz", "Reel Nurture". Nutzen, sobald Pamina einen einzelnen Post verlangt.
+description: Erstellt genau einen pamina.best-Post (Reel, Karussell, Nurture- oder Verkaufs-Story) über den sequenziellen 11-Agenten-Workflow, z. B. "Reel 1 von Tag 5", "Karussell von Tag 3", "Story-Sequenz", "Reel Nurture". Nutzen, sobald Pamina einen einzelnen Post verlangt.
 argument-hint: "Reel 1 von Tag 5" | "Karussell von Tag 3" | "Verkaufs-Story von Tag 5" | "Nurture-Story von Tag 5" | "Erfolg von Tag 6"
 ---
+
+> **pamina.best (seit 15.12.2026):** Es gilt `data/brand-dna.md` vor allem, was unten steht. Aus der früheren @zeit.reichtum-Vorlage gelten hier **nicht**: Leuchtturm/Spiegel, Zitate alter Denker, Sunday Mode, Fokus A–D, Mental-Load-Küchenszenen, faceless Stillleben, Keyword „START“, Highlights/Verkaufs-Storys von @zeit.reichtum. Stattdessen: Säulen Z (Draussen-Alltag „Zeit statt Zeug“), W (Mein Weg), S (Waldspiel der Woche); Stile B-Roll, Sprech, Karussell; Paminas Ich-Form; echte Aufnahmen zuerst (Kinder nur von hinten, nie ihr Alter); Keyword „WEG“ erst, wenn in Meta eingerichtet; Schrift Montserrat Bold Italic; kein Weihnachten/Advent.
+
 
 # Post erstellen (Orchestrator)
 
@@ -15,7 +18,7 @@ Lege mit TaskCreate je einen Schritt (Slot klären, Agenten 1-11, Zusammensetzen
 - Slot-ID: „Reel 1 von Tag 5" → `T05-R1`, „Reel 2 von Tag 12" → `T12-R2`, „Karussell von Tag 3" → `T03-K`. Wochentag aus `python3 scripts/plan.py slot <SLOT>`. Existiert noch kein Plan (`data/content-plan.md` fehlt), erzeuge ihn mit `python3 scripts/plan.py generate` (Hook-Ideen kannst du danach mit dem Skill `content-plan` füllen lassen).
 - Stories (seit 2026-11-19 zwei pro Tag): „Nurture-Story von Tag 2“ → `T02-SN` (08:30), „Verkaufs-Story von Tag 2“ → `T02-SP` (20:30). Nur „Story von Tag 2“ ohne Angabe → beide nacheinander anbieten, erst `SN`. Alte Slots `T0x-S` gibt es nur noch bei bereits erstellten Posts.
 - **Erfolgs-Story** („Erfolg von Tag 2“ → `T02-SE`, Di und Sa 18:30) läuft **nicht** über die Agenten: `python3 scripts/erfolg.py T02-SE` nimmt den nächsten unbenutzten echten Erfolg aus `medien/erfolge/neu/`, baut die Story (mit Musik) und schreibt `output/T02-SE.md`. Jeder Erfolg wird nur einmal verwendet. Fehlt Material, sag es Pamina in einem Satz.
-- **Verkaufs-Story `SP`:** Slide 3 endet mit „Antworte mit „START“ …“ (Manychat-Story-Antwort). Nach `render_story.py` zusätzlich `python3 scripts/erfolg.py link-slide <SLOT>` → `output/<SLOT>/link-slide.jpg` (rendert den Text aus `**Link-Slide:**` ohne „START“, darunter Platz für den Link-Sticker; fehlt der Block, eine Kopie der letzten Slide), die Pamina um 20:30 selbst mit Link-Sticker postet.
+- **Verkaufs-Story `SP`:** Slide 3 endet mit „Antworte mit „WEG“ …“ (Manychat-Story-Antwort). Nach `render_story.py` zusätzlich `python3 scripts/erfolg.py link-slide <SLOT>` → `output/<SLOT>/link-slide.jpg` (rendert den Text aus `**Link-Slide:**` ohne „START“, darunter Platz für den Link-Sticker; fehlt der Block, eine Kopie der letzten Slide), die Pamina um 20:30 selbst mit Link-Sticker postet.
 - Ziel-Highlight steht in `plan.py slot` (`highlight`); nenne es in der Ausgabe an Pamina („danach ins Highlight START legen“).
 - Story-Sequenz oder Posts ohne Plan-Slot: Slot-ID `ADHOC-<YYYYMMDD>-<HHMM>`; Format, Pitch/Nurture usw. kommen aus Paminas Vorgaben oder aus Agent 1.
 - Vorgaben von Pamina (Fokus, Typ, Pitch/Nurture, Keyword, Caption-Variante) notieren; sie schlagen den Plan. Ist die Anfrage mehrdeutig *und* teuer zu wiederholen, frage kurz nach, sonst entscheide und sage in einem Satz, was du angenommen hast.

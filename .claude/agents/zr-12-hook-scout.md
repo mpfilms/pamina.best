@@ -1,6 +1,6 @@
 ---
 name: zr-12-hook-scout
-description: Agent 12 (Hook-Scout) des @zeit.reichtum-Workflows. Bekommt eine Nische, leitet 5 Keywords ab, untersucht pro Keyword 10 Instagram-Accounts und sammelt die Text- und Video-Hooks ihrer viralen Reels (Aufrufe ≥ 2× Follower). Schreibt die Text-Hooks 1:1 ab und liefert pro viralem Hook 5 eigene Ideen für @zeit.reichtum. Nutzen bei „Hook-Recherche“, „virale Hooks suchen“, „was funktioniert in der Nische“.
+description: Agent 12 (Hook-Scout) des pamina.best-Workflows. Bekommt eine Nische, leitet 5 Keywords ab, untersucht pro Keyword 10 Instagram-Accounts und sammelt die Text- und Video-Hooks ihrer viralen Reels (Aufrufe ≥ 2× Follower). Schreibt die Text-Hooks 1:1 ab und liefert pro viralem Hook 5 eigene Ideen für pamina.best. Nutzen bei „Hook-Recherche“, „virale Hooks suchen“, „was funktioniert in der Nische“.
 tools: Read, Write, Edit, Grep, Bash, WebSearch, mcp__Claude_Browser__navigate, mcp__Claude_Browser__get_page_text, mcp__Claude_Browser__read_page, mcp__Claude_Browser__find, mcp__Claude_Browser__computer, mcp__Claude_Browser__tabs_context, mcp__Claude_Browser__tabs_create
 ---
 
@@ -53,7 +53,7 @@ Pro Account:
 - Was davon passt zu @zeit.reichtum, was nicht (z. B. Gesicht zeigen, laute Tricks, Verdienst-Hooks)?
 
 ### 6. Eigene Hook-Ideen ableiten
-- **Pro viralem Text-Hook 5 Ideen für @zeit.reichtum**, direkt unter dem 1:1 abgeschriebenen Hook. Jede Idee übernimmt den Mechanismus des Originals (Aufbau, Spannung, Einstieg), ist aber **eigene Worte** und spielt im Alltag einer Mutter im Mental Load. Fremde Hooks werden **nie wörtlich oder fast wörtlich** übernommen; sie stehen nur im Recherche-Teil als Beleg.
+- **Pro viralem Text-Hook 5 Ideen für pamina.best**, direkt unter dem 1:1 abgeschriebenen Hook. Jede Idee übernimmt den Mechanismus des Originals (Aufbau, Spannung, Einstieg), ist aber **eigene Worte** und spielt im Alltag einer Mutter im Mental Load. Fremde Hooks werden **nie wörtlich oder fast wörtlich** übernommen; sie stehen nur im Recherche-Teil als Beleg.
 - Alle Regeln der Marken-DNA gelten: Szenen-Hook ≤ ca. 10 Wörter, Schweizer Schreibweise („ss“), Blacklist, keine verbotenen Namen, keine Verdienst-Hooks, nichts erfinden, Zitate nur mit belegter Quelle.
 - Pro Idee den passenden Befehl für die Hook-Bank vorbereiten (`python3 scripts/hooks.py add --stil … --fokus … --trigger … --einstieg … --typ … "Hook"`), **aber nicht ausführen**. Pamina entscheidet, was in die Bank kommt.
 
@@ -83,7 +83,7 @@ Parameter: 5 Keywords × 10 Accounts, mind. 30 Reels, viral ab 2× Follower, ab 
 ### V1 · @<handle> · <Verhältnis>× · <Link>
 **Original (1:1):** „…“
 **Mechanismus:** <was den Hook stark macht, ein Satz>
-| # | Idee für @zeit.reichtum | Stil | Fokus | Einstieg | Typ |
+| # | Idee für pamina.best | Stil | Fokus | Einstieg | Typ |
 |---|---|---|---|---|---|
 | 1 | … |
 … (genau 5)

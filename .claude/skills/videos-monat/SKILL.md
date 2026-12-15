@@ -1,8 +1,11 @@
 ---
 name: videos-monat
-description: Erstellt einmal pro Monat die 18 Video-Prompts für alle Reels von @zeit.reichtum (output/videos-<YYYY-MM>.md). Pamina erzeugt die Videos selbst in ihrer App und legt sie in medien/videos/<Monat>/ ab; jedes Video wird bis zu 3× verwendet (original, gespiegelt, gespiegelt + Ausschnitt). Nutzen bei „Videos des Monats", „Video-Prompts für Dezember", „Monat vorbereiten".
+description: Erstellt einmal pro Monat die 18 Video-Prompts für alle Reels von pamina.best (output/videos-<YYYY-MM>.md). Pamina erzeugt die Videos selbst in ihrer App und legt sie in medien/videos/<Monat>/ ab; jedes Video wird bis zu 3× verwendet (original, gespiegelt, gespiegelt + Ausschnitt). Nutzen bei „Videos des Monats", „Video-Prompts für Dezember", „Monat vorbereiten".
 argument-hint: "2026-12" | (leer = nächster Monat)
 ---
+
+> **pamina.best (seit 15.12.2026):** Es gilt `data/brand-dna.md` vor allem, was unten steht. Aus der früheren @zeit.reichtum-Vorlage gelten hier **nicht**: Leuchtturm/Spiegel, Zitate alter Denker, Sunday Mode, Fokus A–D, Mental-Load-Küchenszenen, faceless Stillleben, Keyword „START“, Highlights/Verkaufs-Storys von @zeit.reichtum. Stattdessen: Säulen Z (Draussen-Alltag „Zeit statt Zeug“), W (Mein Weg), S (Waldspiel der Woche); Stile B-Roll, Sprech, Karussell; Paminas Ich-Form; echte Aufnahmen zuerst (Kinder nur von hinten, nie ihr Alter); Keyword „WEG“ erst, wenn in Meta eingerichtet; Schrift Montserrat Bold Italic; kein Weihnachten/Advent.
+
 
 # Videos des Monats (Monats-Video-Pool)
 
