@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # Kennzeichnung vorne (muss sofort sichtbar sein), Folge-Satz als Abschluss am Ende (Pamina, 2026-11-19)
 HEADER = "Werbung 🤍"
 FOOTER = "Folge mir, wenn du dir als Mama etwas Eigenes aufbauen möchtest."
+STILE = ("B-Roll", "Sprech", "Karussell")  # Plan-Spalte „Stil“ (pamina.best)
+KEYWORD = "WEG"  # DM-Keyword pamina.best (Pamina, 15.12.2026)
 
 
 def load_footers():
@@ -396,7 +398,7 @@ VID_STANDALONE = (
     "or extension of any earlier video in this chat; do not reuse any earlier clip, scene, room or background."
 )
 DOOR_RE = re.compile(r"\b(door|doorway|hallway|corridor)s?\b", re.I)
-MONTH_HEAD = re.compile(r"(?m)^### +(\S+) · Video · Fokus ([A-DS])\s*$")
+MONTH_HEAD = re.compile(r"(?m)^### +(\S+) · Video · Fokus ([A-DSZW])\s*$")
 
 
 def parse_month(text):
@@ -570,8 +572,8 @@ def run_checks(text, args, slug):
     g = R.group("Aufbau, Reihenfolge und Festlegungen (Format, Typ, Ausrichtung) korrekt")
     if fmt not in ("reel", "karussell", "story"):
         R.fail(g, f"Agent 1: 'Format' muss Reel, Karussell oder Story-Sequenz sein (gefunden: {fmt_raw!r})")
-    if typ not in ("Leuchtturm", "Spiegel"):
-        R.fail(g, f"Agent 1: 'Typ' muss Leuchtturm oder Spiegel sein (gefunden: {typ!r})")
+    if typ not in STILE:  # pamina.best: Stil aus dem Plan (15.12.2026)
+        R.fail(g, f"Agent 1: 'Typ' muss {', '.join(STILE)} sein (gefunden: {typ!r})")
     if ausr not in ("pitch", "nurture"):
         R.fail(g, f"Agent 1: 'Ausrichtung' muss Pitch oder Nurture sein (gefunden: {ausr!r})")
     required = ["1", "2&3", "4", "5", "6", "7", "8", "9"] + (["10"] if args.final else [])  # Agent 11 seit 20.11.2026 optional (Meta-Automation)
@@ -697,37 +699,30 @@ def run_checks(text, args, slug):
         elif not highlight and n_sl != 3:
             R.fail(g, f"Story-Sequenz braucht genau 3 Slides (gefunden: {n_sl})")
 
-    g = R.group("Zitat mit Quelle zugeordnet und als sinngemäss markiert" if typ == "Leuchtturm"
-                else "Spiegel-Hook ohne Zitat, mit Trigger")
-    if typ == "Leuchtturm":
-        if not (field(s23, "Quelle") or field(s23, "Zitat")):
-            R.fail(g, "Leuchtturm ohne Quellenangabe (**Quelle:** / **Zitat:**)")
-        if "sinngemäss" not in s23.lower():
-            R.fail(g, "Übersetzung nicht als 'sinngemäss' markiert")
-    elif typ == "Spiegel":
-        if field(s23, "Quelle"):
-            R.warn(g, "Spiegel enthält eine Quellenzeile – im Spiegel keine bekannten Zitate")
-        if not field(s23, "Trigger"):
-            R.warn(g, "Spiegel ohne '**Trigger:**'-Zeile (Paradoxon/Validierung/Umdeutung)")
+    g = R.group("Eigener Stil von pamina.best: keine Zitate alter Denker, kein Weihnachten/Advent, kein START")
+    if field(s23, "Zitat") or re.search(r"\b(seneca|marc aurel|epiktet|musonius|plutarch|laozi|salomo)\b", low):
+        R.fail(g, "Zitat eines alten Denkers – das ist das Markenzeichen von @zeit.reichtum, nicht von pamina.best")
+    if re.search(r"\b(advent\w*|weihnacht\w*|christbaum\w*|christkind\w*)", low):
+        R.fail(g, "Weihnachten/Advent kommt bei pamina.best nicht vor")
+    if re.search(r"[„\"“]start[“\"”]", low):
+        R.fail(g, "„START“ ist das Keyword von @zeit.reichtum – pamina.best nutzt „WEG“")
 
     # Pitch / Nurture
     kw = re.findall(r'[„"“]([A-ZÄÖÜ]{3,})[“"”]', caption)
     # Wortlaut darf variieren (Pamina, 2026-11-24): „Antworte mit …“, „Antworte auf diese Story mit …“, „Schreib mir … als Antwort“
     story_kw = re.findall(r"(?:[Aa]ntworte|[Ss]chreib mir)\b[^\n„\"“]{0,40}?(?:mit\s+)?[„\"“]([A-ZÄÖÜ]{3,})[“\"”]", s23)
     if pitch:
-        g = R.group("Pitch korrekt: genau ein Keyword, CTA vorhanden, Manychat-Flow vorhanden")
-        if fmt == "story":
-            if len(story_kw) != 1:
-                R.fail(g, f"Story-Pitch: Slide 3 braucht genau einen 'Antworte mit …'-CTA (gefunden: {story_kw})")
-            elif story_kw[0] != "START":
-                R.fail(g, f"Story-Pitch: Keyword ist '{story_kw[0]}' – Story-Antworten laufen über „START“ (Manychat, 2026-11-19)")
-        else:
-            if len(kw) != 1:
-                R.fail(g, f"Pitch braucht genau ein Keyword in Anführungszeichen (gefunden: {kw})")
-            elif kw[0] != "START":
-                R.warn(g, f"Keyword ist '{kw[0]}' statt Standard 'START' (nur auf Wunsch)")
-            if not re.search(r"kommentier|in die kommentare", caption.lower()):  # Wortlaut variiert (2026-11-24)
-                R.fail(g, "CTA 'Kommentiere „START“ …' (oder „… in die Kommentare“) fehlt")
+        # pamina.best: Keyword „WEG“, erst wenn die Meta-Automation eingerichtet ist (data/meta-automation.md)
+        g = R.group("Pitch korrekt: höchstens ein Keyword („WEG“), CTA passt dazu")
+        found = story_kw if fmt == "story" else kw
+        if len(found) > 1:
+            R.fail(g, f"Pitch hat mehr als ein Keyword: {found}")
+        elif found and found[0] != KEYWORD:
+            R.fail(g, f"Keyword ist '{found[0]}' – pamina.best nutzt „{KEYWORD}“")
+        elif found and fmt != "story" and not re.search(r"kommentier|in die kommentare|schreib mir", caption.lower()):
+            R.fail(g, f"Keyword „{KEYWORD}“ ohne CTA (Kommentiere … / Schreib mir …)")
+        elif not found:
+            R.warn(g, f"Pitch ohne Keyword-CTA (ok, solange „{KEYWORD}“ in Meta noch nicht eingerichtet ist)")
         pass  # DM-Flow: feste Meta-Automation (data/meta-automation.md), Agent 11 optional
     else:
         g = R.group("Nurture korrekt: kein Pitch/Keyword/Manychat, Community-Frage am Ende")
@@ -758,7 +753,7 @@ def run_checks(text, args, slug):
         ns = len(sentences(body_text))
         if sunday and ns > 2:
             R.fail(g, f"Sunday Mode: Caption darf nur 1-2 sehr kurze Sätze haben (gefunden: {ns})")
-        elif pitch and variant.startswith("a") and not sunday:
+        elif pitch and variant.startswith("a") and not sunday and kw:
             if ns != 4:
                 R.fail(g, f"Variante a = 4-Sätze-Caption, gefunden: {ns} Sätze")
             elif not re.search(r"kommentier|in die kommentare", sentences(body_text)[3].lower()):
@@ -847,7 +842,7 @@ def run_checks(text, args, slug):
     # CapCut
     s9 = clean.get("9", "")
     g = R.group("CapCut-Vorgaben vollständig (Schrift, Farbe, Fade, Sicherheitsrand, keine Abdunkelung)")
-    for token in ["Playfair Display Bold", "#F5EFE6", "Montserrat Italic", "0,5 s", "60 %"]:
+    for token in ["Montserrat Bold Italic", "#F5EFE6", "0,5 s", "60 %"]:  # Schrift pamina.best (15.12.2026)
         if token not in s9:
             R.fail(g, f"Agent 9: '{token}' fehlt")
     if "keine zusätzliche abdunkelung" not in s9.lower():
@@ -864,7 +859,6 @@ def run_checks(text, args, slug):
             "automatisch": "Hinweis, dass die Nachricht automatisch ist",
             "Affiliate-Link, ich erhalte ggf. eine Provision. Für dich bleibt es kostenlos.": "Affiliate-Hinweis (wörtlich)",
             "Ich war anfangs selbst total planlos.": "Pflichtsatz 'Ich war anfangs selbst total planlos.'",
-            "Auf mehr Zeit für dich.": "Abschluss 'Auf mehr Zeit für dich.'",
             "Deine Pamina 🤍": "Signatur 'Deine Pamina 🤍'",
             "Nachricht 1": "Block 'Nachricht 1'",
             "Nachricht 2": "Block 'Nachricht 2'",
@@ -874,8 +868,8 @@ def run_checks(text, args, slug):
                 R.fail(g, f"Agent 11: {v} fehlt")
         if s11.count("**Button:**") != 2:
             R.fail(g, f"Agent 11: genau 2 Buttons erwartet (gefunden: {s11.count('**Button:**')})")
-        if "Info-Video" not in s11:
-            R.warn(g, "Agent 11: 'kostenloses Info-Video' wird nicht erwähnt")
+        if "Auf mehr Zeit für dich." in s11:
+            R.fail(g, "Agent 11: 'Auf mehr Zeit für dich.' ist der Abschluss von @zeit.reichtum – eigenen Schluss wählen")
 
     # Zahlen & Versprechen
     g = R.group("Keine Einkommens-, Zeit- oder Mitgliederzahlen, keine nicht belegbaren Versprechen")

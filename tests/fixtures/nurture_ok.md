@@ -1,59 +1,58 @@
-# Post T05-R2 · Reel · Leuchtturm · Nurture
+# Post T04-R1 · Reel · B-Roll · Nurture
 
 ## Agent 1 · Strategist
-- **Slot:** T05-R2
-- **Tag/Format:** Tag 5 (Freitag), Reel 2, ca. 20:00
+- **Slot:** T04-R1
+- **Tag/Format:** Tag 4 (Donnerstag), Reel 1, ca. 19:30
 - **Format:** Reel
-- **Fokus:** B) Mental Load / Gedanken am Abend
-- **Typ:** Leuchtturm
+- **Fokus:** Z) Draussen-Alltag „Zeit statt Zeug“
+- **Typ:** B-Roll
 - **Ausrichtung:** Nurture
 - **Sunday Mode:** nein
 - **Quelle:** Plan
 
 ## Agent 2 & 3 · Hook & Script
-**Zitat:** Marc Aurel, *Selbstbetrachtungen* 4,3 (sinngemäss übersetzt)
+**Muster:** POV mit Kontrast drinnen/draussen
 
 **Einblendung 1 (Hook):**
-„Nirgends findest du mehr Ruhe als in deiner eigenen Seele."
-**Quelle:** Marc Aurel, *Selbstbetrachtungen* 4,3 (sinngemäss)
+„Volle Spielzeugkiste. Und sie wollen nur in den Wald."
 
 **Einblendung 2:**
-*Auch wenn der Tag laut war und dein Kopf noch lauter ist.*
+*Ein Stock, eine Pfütze, zwei Stunden. Niemand hat nach etwas Gekauftem gefragt.*
 
 **Einblendung 3 (Verweis):**
-*Ein Gedanke für deinen Abend steht in der Caption.*
+*Was wir dafür weglassen, steht in der Caption.*
 
 ## Agent 4 · Audio & Mood
-- **Audio:** Ambient-Pad mit leiser Harfe
-- **Stimmung:** weit, tröstend
+- **Audio:** leichtes Folk-Picking, hell
+- **Stimmung:** verspielt, warm
 - **Lautstärke:** niedrig (ca. 10-15 %)
 
 ## Agent 5 · Art Director
-- **Motiv:** 2 · Klarheit & Natur (einsamer Strand, weite Sicht)
-- **Begründung:** folgt auf Motiv 1; passt zu Fokus B
+- **Motiv:** echte Aufnahme (Kinder von hinten mit Stöcken am Bach), Titelbild aus dem Pool
+- **Begründung:** Säule Z, folgt auf einen Mein-Weg-Post
 
 ## Agent 6 · Prompt Engineer
 **Die Variablen dieses Mal:**
-1. **Licht/Tageszeit:** sanftes Dämmerlicht kurz nach Sonnenuntergang
-2. **Requisit:** ein glatter Treibholzstamm im Sand
-3. **Stoff-Farbe:** warmes Sandbeige (Leinentuch)
-4. **Kamera/Bewegung:** statisch, nur die Wellen bewegen sich
+1. **Licht/Tageszeit:** kühles Morgenlicht mit Raureif
+2. **Requisit:** zwei kleine Gummistiefel an einem Holzzaun
+3. **Stoff-Farbe:** Rostbraun (Strickmütze)
+4. **Kamera/Bewegung:** statisch, nur Atemhauch und fallende Blätter
 
 **Vergleich zu bisherigen Prompts:**
 
 | | Licht | Requisit | Stoff | Kamera/Bewegung |
 |---|---|---|---|---|
-| Dieser Prompt | Dämmerlicht | Treibholz | Sandbeige | statisch, Wellen |
-| Bisherige | Sonnenaufgang, golden | Keramiktasse + Olivenzweig | Salbeigrün | statisch, Vorhang |
+| Dieser Prompt | Raureif, Morgen | Gummistiefel am Zaun | Rostbraun | statisch, Blätter |
+| Bisherige | Hochnebel, Nachmittag | Rucksack an Holzbank | Moosgrün | statisch, Nebel |
 
 **Midjourney-Prompt:**
 ```
-Lonely beach at dusk, a smooth driftwood log lying on pale sand, a warm sand beige linen cloth resting beside it, soft twilight glow just after sunset, wide calm horizon, earthy palette of beige, sage green and warm brown, vertical composition with extremely large empty negative space in the center and upper area for text, objects placed in the lower third, no people, quiet slow-life aesthetic, Slightly underexposed by 10-15%, subtle dark cinematic color grading, muted and dimmed natural lighting, soft natural vignette, optimized for white text overlay. The earthy tones remain warm but slightly deepened for a premium look. --ar 9:16 --style raw --v 6.1
+Old wooden fence at the edge of an orchard in the Oberaargau on a frosty morning, two small muddy rubber boots standing beside a rust brown knitted hat, cool morning light with hoarfrost on the grass, earthy palette of beige, sage green and warm brown, vertical composition with extremely large empty negative space in the center and upper area for text, objects placed in the lower third, no people, no text, no logos, high resolution, 1080x1920 or larger, simple outdoor family aesthetic, Slightly underexposed by 10-15%, subtle dark cinematic color grading, muted and dimmed natural lighting, soft natural vignette, optimized for white text overlay. The earthy tones remain warm but slightly deepened for a premium look. --ar 9:16 --style raw --v 6.1
 ```
 
 **Motion-Prompt (Luma/Runway):**
 ```
-Very slow, gentle waves rolling in and retreating at the lower edge of the frame, the linen cloth stirring faintly in the evening air, all other elements perfectly still. Subtle 15% dark color grading, slightly dimmed lighting for clear text overlay, cinematic low-key warmth, maintaining high contrast for white text. Static camera, seamless loop.
+Very slow, a few dry leaves drifting down past the fence, faint frost glittering in the grass, all other elements perfectly still, no text, no logos, vertical 9:16, 1080x1920 resolution (Full HD). Subtle 15% dark color grading, slightly dimmed lighting for clear text overlay, cinematic low-key warmth, maintaining high contrast for white text. Static camera, seamless loop.
 ```
 
 ## Agent 7 · Copywriter
@@ -62,35 +61,34 @@ Very slow, gentle waves rolling in and retreating at the lower edge of the frame
 
 Werbung 🤍
 
-Marc Aurel schrieb sinngemäss, dass ein Mensch nirgends mehr Ruhe findet als in der eigenen Seele.
+Die Spielzeugkiste ist voll, und trotzdem wollen meine Kinder nur nach draussen.
 
-Als Mama ist genau dieser Rückzug oft der erste Platz, den der #MentalLoad auffrisst, und am Abend sind die Gedanken noch lange wach.
+Wir haben angefangen, Dinge wegzulassen, damit mehr Nachmittage im #Wald übrig bleiben.
 
-Du musst nicht jeden Abend noch etwas leisten, um wertvoll zu sein.
+Es ist nicht perfekt, aber es fühlt sich nach Zeit statt Zeug an.
 
-Welchen kleinen Moment nur für dich erlaubst du dir heute, ganz ohne schlechtes Gewissen?
+Was lässt ihr weg, damit mehr Nachmittage bleiben?
 
-Folge mir, wenn du dir als Mama etwas Eigenes aufbauen möchtest.
+Folge mir für Zeit statt Zeug.
 
 ## Agent 8 · SEO Specialist
-- **Eingewebte Keywords:** Mental Load, Mamaleben
-- **Hashtags:** #MentalLoad
+- **Eingewebte Keywords:** Zeit statt Zeug, Familienzeit draussen
+- **Hashtags:** #Wald
 - **5 Suchphrasen für Bio und Alt-Text:**
-  1. Mental Load am Abend loslassen
-  2. Marc Aurel Zitat Ruhe
-  3. Mamaleben Gedankenkarussell
-  4. Mom-Guilt ablegen
-  5. Seelenruhe für Mütter
+  1. Zeit statt Zeug mit Kindern
+  2. Familienzeit draussen
+  3. weniger Spielzeug mehr Natur
+  4. Kinder im Wald im Winter
+  5. Mama Alltag draussen Schweiz
 
 ## Agent 9 · Platform Optimizer (CapCut)
 **Allgemein:** Sicherheitsrand mittlere 60 %, nur sanftes Fade (0,5 s), keine zusätzliche Abdunkelung in CapCut.
 
 | Einblendung | Timing | Schrift |
 |---|---|---|
-| 1 Hook | 0,0-3,5 s | Playfair Display Bold, #F5EFE6, zentriert, zarter Schatten |
-| 1 Quelle | 0,0-3,5 s | klein, direkt unter dem Hook |
-| 2 Erklärtext | 3,5-6,5 s | Montserrat Italic, ca. 60 % der Hook-Grösse, #F5EFE6 |
-| 3 Verweis | 6,5-9,0 s | Montserrat Italic, ca. 60 % der Hook-Grösse, #F5EFE6 |
+| 1 Hook | 0,0-3,5 s | Montserrat Bold Italic, #F5EFE6, zentriert, ohne Schatten |
+| 2 Erklärtext | 3,5-6,5 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #F5EFE6 |
+| 3 Verweis | 6,5-9,0 s | Montserrat Regular, ca. 60 % der Hook-Grösse, #F5EFE6 |
 
 ## Agent 10 · Quality Assurance
 ✅ Keine Blacklist-Wörter

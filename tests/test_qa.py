@@ -49,7 +49,7 @@ class QA(unittest.TestCase):
     # --- Blacklist & Namen ---
     def test_blacklist(self):
         for w in ["magisch", "Karma", "Hexenwerk", "magie"]:
-            self.assertFails(PITCH.replace("Wir verlieren nur viel davon.", f"Das ist {w}."), "Blacklist-Wort")
+            self.assertFails(PITCH.replace("Stimmt, und daneben das hier.", f"Das ist {w}."), "Blacklist-Wort")
 
     def test_forbidden_name(self):
         self.names.write_text("Max Mustermann\nSuperkurs 3000\n", encoding="utf-8")
@@ -61,24 +61,38 @@ class QA(unittest.TestCase):
         self.assertFails(PITCH.replace("\nFolge mir, wenn du dir als Mama etwas Eigenes aufbauen möchtest.\n", "\n"), "Folge-Satz")
 
     def test_hashtag_block(self):
-        self.assertFails(PITCH.replace("System.\n", "System.\n\n#mama #geld #zeit\n"), "Hashtag-Block")
+        self.assertFails(PITCH.replace("angefangen habe.\n", "angefangen habe.\n\n#mama #geld #zeit\n"), "Hashtag-Block")
 
     def test_three_hashtags(self):
         self.assertFails(PITCH.replace("Pflichten,", "#Pflichten #Alltag,"), "Hashtags (max. 2)")
 
     # --- Hook ---
     def test_hook_three_sentences(self):
-        self.assertFails(PITCH.replace("Wir verlieren nur viel davon.", "Wir verlieren viel. Davon sehr viel."), "Hook hat 3 Sätze")
+        self.assertFails(PITCH.replace("Stimmt, und daneben das hier.", "Stimmt. Daneben das hier."), "Hook hat 3 Sätze")
 
     def test_reel_last_einblendung_points_to_caption(self):
         self.assertFails(PITCH.replace("steht in der Caption.", "steht anderswo."), "Caption")
 
-    def test_missing_sinngemaess(self):
-        self.assertFails(PITCH.replace("sinngemäss", "frei"), "sinngemäss")
+    def test_no_old_thinker_quotes(self):
+        self.assertFails(PITCH.replace("Stimmt, und daneben das hier.", "Seneca sagte es schon."), "Zitat eines alten Denkers")
+
+    def test_no_advent(self):
+        self.assertFails(PITCH.replace("im Laub spielen", "im Adventsschmuck spielen"), "Weihnachten/Advent")
+
+    def test_no_start_keyword(self):
+        self.assertFails(PITCH.replace("Kommentiere „WEG“", "Kommentiere „START“"), "START")
 
     # --- Pitch / Nurture ---
     def test_pitch_two_keywords(self):
-        self.assertFails(PITCH.replace("zu meinem automatisierten System.", "zu meinem System. Oder „INFO\"."), "genau ein Keyword")
+        self.assertFails(PITCH.replace("mit dem ich angefangen habe.\n", "mit dem ich angefangen habe. Oder „INFO\".\n", 1), "mehr als ein Keyword")
+
+    def test_pitch_without_keyword_warns_only(self):
+        """Solange „WEG“ in Meta nicht eingerichtet ist, darf ein Pitch ohne Keyword-CTA laufen (nur WARN)."""
+        text = PITCH.replace("Kommentiere „WEG“ und ich schicke dir das kostenlose Video, mit dem ich angefangen habe.",
+                             "Wie ich angefangen habe, erzähle ich dir gern persönlich.")
+        code, out = self.run_qa(text)
+        self.assertEqual(code, 0, out)
+        self.assertIn("ohne Keyword-CTA", out)
 
     def test_pitch_without_manychat_ok(self):
         """Seit 20.11.2026 läuft der DM-Flow über Meta: ein Pitch ohne Agent 11 ist gültig."""
@@ -90,10 +104,10 @@ class QA(unittest.TestCase):
         self.assertFails(NURTURE + "\n## Agent 11 · Manychat-Flow (Absender: PAMINA)\nNachricht 1 Nachricht 2 {{Vorname}} text text text\n", "Nurture")
 
     def test_nurture_with_keyword(self):
-        self.assertFails(NURTURE.replace("ganz ohne schlechtes Gewissen?", "ganz ohne schlechtes Gewissen? Kommentiere „START\"."), "Nurture")
+        self.assertFails(NURTURE.replace("damit mehr Nachmittage bleiben?", "damit mehr Nachmittage bleiben? Kommentiere „WEG\"."), "Nurture")
 
     def test_nurture_without_question(self):
-        self.assertFails(NURTURE.replace("Gewissen?", "Gewissen."), "Community-Frage")
+        self.assertFails(NURTURE.replace("Nachmittage bleiben?", "Nachmittage bleiben."), "Community-Frage")
 
     def test_variant_a_needs_four_sentences(self):
         self.assertFails(PITCH.replace("Ich nutze einen", "Ich sage dir etwas. Ich nutze einen"), "gefunden: 5 Sätze")
@@ -116,29 +130,29 @@ class QA(unittest.TestCase):
         self.assertFails(PITCH.replace("Static camera, seamless loop.", "Static camera."), "Video-Formel")
 
     def test_people_in_image_prompt(self):
-        self.assertFails(PITCH.replace("no people", "a woman holding the cup"), "Menschen")
+        self.assertFails(PITCH.replace("no people", "a woman holding the backpack"), "Menschen")
 
     def test_moving_camera(self):
-        self.assertFails(PITCH.replace("Very slow, subtle", "Camera pan across the table, very slow, subtle"), "Kamera")
+        self.assertFails(PITCH.replace("Very slow, subtle", "Camera pan across the forest, very slow, subtle"), "Kamera")
 
     # --- Variablen & Historie ---
     def test_variables_missing(self):
-        self.assertFails(PITCH.replace("3. **Stoff-Farbe:** Salbeigrün (Leinen)\n", ""), "Variablen fehlen")
+        self.assertFails(PITCH.replace("3. **Stoff-Farbe:** Moosgrün (Wollschal)\n", ""), "Variablen fehlen")
 
     def test_history_repetition(self):
-        self.hist.write_text(json.dumps({"slug": "alt", "licht": "weiches, goldenes Licht kurz nach Sonnenaufgang"}) + "\n", encoding="utf-8")
+        self.hist.write_text(json.dumps({"slug": "alt", "licht": "grauer Hochnebel am frühen Nachmittag"}) + "\n", encoding="utf-8")
         self.assertFails(PITCH, "wiederholt einen früheren Post")
 
     def test_log_and_idempotence(self):
-        code, out = self.run_qa(PITCH, "--log", "--slug", "T05-R1")
+        code, out = self.run_qa(PITCH, "--log", "--slug", "T02-R1")
         self.assertEqual(code, 0, out)
         self.assertEqual(len(self.hist.read_text(encoding="utf-8").splitlines()), 1)
-        code, out = self.run_qa(PITCH, "--log", "--slug", "T05-R1")  # derselbe Slot darf erneut laufen
+        code, out = self.run_qa(PITCH, "--log", "--slug", "T02-R1")  # derselbe Slot darf erneut laufen
         self.assertEqual(code, 0, out)
         self.assertEqual(len(self.hist.read_text(encoding="utf-8").splitlines()), 1)
         code, out = self.run_qa(PITCH, "--slug", "T99-R1")  # anderer Post mit gleichen Variablen darf nicht durch
         self.assertEqual(code, 1, out)
-        code, out = self.run_qa(NURTURE, "--log", "--slug", "T05-R2")
+        code, out = self.run_qa(NURTURE, "--log", "--slug", "T04-R1")
         self.assertEqual(code, 0, out)
         self.assertEqual(len(self.hist.read_text(encoding="utf-8").splitlines()), 2)
 
@@ -149,7 +163,7 @@ class QA(unittest.TestCase):
 
     # --- CapCut & Manychat ---
     def test_capcut_font_missing(self):
-        self.assertFails(PITCH.replace("Playfair Display Bold", "Arial"), "Playfair Display Bold")
+        self.assertFails(PITCH.replace("Montserrat Bold Italic", "Arial"), "Montserrat Bold Italic")
 
     def test_affiliate_hint_missing(self):
         self.assertFails(PITCH.replace("Das ist ein Affiliate-Link, ich erhalte ggf. eine Provision. Für dich bleibt es kostenlos.", "Viel Spass."), "Affiliate")
