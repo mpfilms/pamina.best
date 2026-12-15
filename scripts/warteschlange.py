@@ -241,6 +241,7 @@ def publish_row(row, token, res):
     das erste nicht verloren geht; schon erledigte Ziele werden übersprungen."""
     kind, urls, cap = row["kind"], row["urls"], row["caption"]
     ig, fb = ENV["IG_USER_ID"], ENV.get("FB_PAGE_ID")
+    publish.AI_LABEL = publish.ki_aus_post(row["slot"])  # KI-Kennzeichnung, aus nur bei „KI-Kennzeichnung: nein“ im Post
     if "ig" in row["targets"] and "instagram" not in res:
         if kind == "reel":
             res["instagram"] = publish.instagram_reel(ig, token, urls[0], row.get("cover_url"), cap, True)

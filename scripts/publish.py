@@ -14,6 +14,7 @@ Nimmt output/<slot>/slides/slide-*.png (sonst output/<slot>/bild-*.jpg) und die 
 output/<slot>.md (Abschnitt Agent 7). Bilder werden zu JPEG, bei Supabase Storage öffentlich
 abgelegt, von Meta abgeholt und danach wieder gelöscht.
 Nötig in .env: SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_BUCKET, IG_USER_ID, FB_PAGE_ID, META_SYSTEM_TOKEN.
+KI-Kennzeichnung: standardmässig an (is_ai_generated); aus mit --ohne-ki oder „KI-Kennzeichnung: nein“ im Post.
 Gibt nie einen Schlüssel oder Token aus. Nur Pillow und die Standardbibliothek.
 """
 import argparse
@@ -38,6 +39,33 @@ MAX_BYTES = 8 * 1024 * 1024
 
 class Fehler(Exception):
     pass
+
+
+# KI-Kennzeichnung („KI-Info“ bei Instagram, Parameter is_ai_generated, seit 06/2026 in der Content Publishing API).
+# Standard an, weil Bilder und Videos KI-erstellt sind. Für echte Handy-Aufnahmen: --ohne-ki
+# oder eine Zeile „KI-Kennzeichnung: nein“ in output/<slot>.md.
+AI_LABEL = True
+
+
+def ki_aus_post(slot):
+    md = ROOT / "output" / f"{slot}.md"
+    if md.exists() and re.search(r"(?im)^\W*KI-Kennzeichnung\W*:\W*nein\b", md.read_text(encoding="utf-8")):
+        return False
+    return True
+
+
+def ig_container(ig_id, token, **params):
+    """Legt einen Instagram-Container an, mit KI-Kennzeichnung, wenn AI_LABEL an ist.
+    Lehnt Meta den Parameter ab, wird ohne ihn neu versucht und eine Warnung ausgegeben (Veröffentlichung bricht nicht ab)."""
+    if not AI_LABEL:
+        return graph("POST", f"{ig_id}/media", token, **params)
+    try:
+        return graph("POST", f"{ig_id}/media", token, is_ai_generated="true", **params)
+    except Fehler as e:
+        if "is_ai_generated" not in str(e) and "param" not in str(e).lower():
+            raise
+        print(f"  WARNUNG: KI-Kennzeichnung von Meta abgelehnt ({redact(e)}). Ohne Kennzeichnung weiter, bitte in der App nachtragen.")
+        return graph("POST", f"{ig_id}/media", token, **params)
 
 
 def load_env():
@@ -208,7 +236,7 @@ def instagram_reel(ig_id, token, video_url, cover_url, caption, publish):
     params = dict(media_type="REELS", video_url=video_url, caption=caption, share_to_feed="true")
     if cover_url:
         params["cover_url"] = cover_url
-    cid = graph("POST", f"{ig_id}/media", token, **params)["id"]
+    cid = ig_container(ig_id, token, **params)["id"]
     print("  Reel-Container angelegt, Meta verarbeitet das Video …")
     wait_ready(cid, token, "Reel", tries=100)
     if not publish:
@@ -220,7 +248,7 @@ def instagram_reel(ig_id, token, video_url, cover_url, caption, publish):
 
 def instagram(ig_id, token, urls, caption, publish):
     if len(urls) == 1:
-        cid = graph("POST", f"{ig_id}/media", token, image_url=urls[0], caption=caption)["id"]
+        cid = ig_container(ig_id, token, image_url=urls[0], caption=caption)["id"]
     else:
         if not 2 <= len(urls) <= 10:
             raise Fehler("Ein Karussell braucht 2 bis 10 Bilder")
@@ -230,7 +258,7 @@ def instagram(ig_id, token, urls, caption, publish):
             print(f"  Bild {i}/{len(urls)}: Container angelegt")
         for i, k in enumerate(kids, 1):
             wait_ready(k, token, f"Bild {i}")
-        cid = graph("POST", f"{ig_id}/media", token, media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
+        cid = ig_container(ig_id, token, media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
     wait_ready(cid, token, "Beitrag")
     if not publish:
         return {"container": cid, "veroeffentlicht": False}
@@ -270,7 +298,7 @@ def instagram_stories(ig_id, token, urls, publish):
     """Jede URL wird eine eigene Story. Test: Container anlegen und warten, nicht veröffentlichen."""
     res = []
     for i, u in enumerate(urls, 1):
-        cid = graph("POST", f"{ig_id}/media", token, media_type="STORIES", image_url=u)["id"]
+        cid = ig_container(ig_id, token, media_type="STORIES", image_url=u)["id"]
         wait_ready(cid, token, f"Story {i}")
         if not publish:
             res.append({"container": cid})
@@ -286,7 +314,7 @@ def instagram_story_videos(ig_id, token, urls, publish):
     """Jede Video-URL wird eine eigene Story (mit Ton). Test: Container anlegen und warten, nicht veröffentlichen."""
     res = []
     for i, u in enumerate(urls, 1):
-        cid = graph("POST", f"{ig_id}/media", token, media_type="STORIES", video_url=u)["id"]
+        cid = ig_container(ig_id, token, media_type="STORIES", video_url=u)["id"]
         wait_ready(cid, token, f"Story-Video {i}", tries=100)
         if not publish:
             res.append({"container": cid})
@@ -391,7 +419,10 @@ def main():
     ap.add_argument("--yes", action="store_true", help="Rückfrage vor dem Veröffentlichen überspringen")
     ap.add_argument("--bilder", action="store_true", help="Story als Bilder ohne Ton, auch wenn story-*.mp4 existieren")
     ap.add_argument("--files", nargs="+", help="Bilddateien statt output/<slot>/slides/")
+    ap.add_argument("--ohne-ki", action="store_true", help="ohne KI-Kennzeichnung (nur für echte, nicht KI-erstellte Aufnahmen)")
     a = ap.parse_args()
+    global AI_LABEL
+    AI_LABEL = not a.ohne_ki and ki_aus_post(a.slot)
     if a.test and a.publish:
         sys.exit("Entweder --test oder --publish.")
 
@@ -428,6 +459,7 @@ def main():
             jpgs.append(j)
             print(f"  {p.name} → JPEG {size[0]}x{size[1]}, {nbytes // 1024} KB")
     print(f"Caption ({len(caption)} Zeichen): {caption[:90].replace(chr(10), ' ')}…")
+    print("KI-Kennzeichnung: " + ("an (Instagram zeigt „KI-Info“)" if AI_LABEL else "aus"))
     if not (a.test or a.publish):
         print("\nVorschau OK. Nichts wurde hochgeladen. Weiter mit --test (ohne Veröffentlichung) oder --publish.")
         return
