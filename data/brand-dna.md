@@ -40,7 +40,7 @@ Verkauft wird in Storys und DMs, nicht im Feed. Feed-Reels bauen Vertrauen und R
 
 ## Was im Bild sein darf
 - **Echtes Video zuerst.** Pamina filmt Wald, Unterholz, Wege, Hof, Tiere, Wetter. B-Roll mit Text-Hook ist das Hauptformat (Hook-Recherche 15.12.2026: 17 von 36 viralen Reels der Nische sind B-Roll ohne sprechendes Gesicht).
-- **Kinder nur von hinten**, nie Gesichter, nie Namen, keine Schilder, Hofnamen oder Adressen.
+- **Kinder nur von hinten**, nie Gesichter, nie Namen, **nie das Alter der Kinder** (Pamina, 15.12.2026; auch nicht „mein Vierjähriger“, „die Kleine mit 6“), keine Schilder, Hofnamen oder Adressen.
 - **Hof neutral:** keine Aussage dazu, wem der Hof gehört. Also kein „unser Hof“, „unsere Kühe“, „wir als Bauernfamilie“; stattdessen „auf dem Hof“, „heute im Stall“, „draussen bei den Tieren“. Keine Hofarbeit als eigene ausgeben.
 - **Kein Weihnachten, kein Advent als eigenes Familienleben** (Entscheid Pamina, Grund privat). Kein Christbaum, kein Adventskalender, keine Weihnachtsbräuche. Winter, Dunkelheit, Jahresende und Wald im Dezember sind ok.
 - **Sprech-Reels** (Pamina spricht in die Kamera) sind ein Test, kein Muss: höchstens 1 pro Woche, gekoppelt an „Mein Weg“, kurz, gern beim Gehen im Wald.
