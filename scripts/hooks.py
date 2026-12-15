@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Hook-Bank für @zeit.reichtum (data/hook-bank.md) – deterministischer Teil des Skills hook-generator.
+"""Hook-Bank für pamina.best (data/hook-bank.md) – deterministischer Teil des Skills hook-generator.
 
   hooks.py check "Hook" [--stil spiegel|leuchtturm] [--box "Textbox (Typ B)"]
                                                      Hook prüfen (Blacklist, Namen, ss, Länge, Dubletten)
-  hooks.py add --stil spiegel --fokus B --trigger Paradoxon --einstieg Kontrast --typ A "Hook"
-  hooks.py add --stil leuchtturm --fokus S --trigger "Epiktet, Enchiridion 1" --einstieg Zitat --typ A "Hook"
+  hooks.py add --stil spiegel --fokus Z --trigger Paradoxon --einstieg Kontrast --typ A "Hook"
                                                      in die Bank aufnehmen (nur ohne FAIL)
   hooks.py list [--fokus B] [--stil spiegel] [--frei] Bank anzeigen
   hooks.py open                                      offene Plan-Slots + passende freie Hooks
@@ -27,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import plan  # noqa: E402
 
 STILE = {"spiegel": "Spiegel", "leuchtturm": "Leuchtturm"}
-FOKUS = ["A", "B", "C", "D", "S"]
+FOKUS = ["Z", "W", "S"]  # pamina.best: Z Draussen/Zeit statt Zeug · W Mein Weg · S Waldspiel der Woche
 TRIGGER = ["Paradoxon", "Validierung", "Umdeutung"]
 EINSTIEGE = [
     "Zitat",                       # Leuchtturm
@@ -76,12 +75,12 @@ def read_bank():
 
 def write_bank(rows):
     out = [
-        "# Hook-Bank @zeit.reichtum",
+        "# Hook-Bank pamina.best",
         "",
         "Vorrat geprüfter Hooks. Erzeugt mit dem Skill `hook-generator`, gepflegt mit `python3 scripts/hooks.py`.",
-        "Fokus: A Erschöpfung am Morgen · B Mental Load am Abend · C Fehlender Selbstwert · D Ausbruch/Erkenntnis · S Sunday Mode.",
+        "Fokus (Säulen): Z Draussen-Alltag „Zeit statt Zeug“ · W Mein Weg · S Waldspiel der Woche. Nur pamina.best, nichts aus @zeit.reichtum.",
         "Typ: A = Ein-Satz-Reel (nur Hook) · B = Schichten-Reel (Überschrift + Textbox + Schlusszeile).",
-        "Leuchttürme nur mit belegter Quelle (siehe `data/quotes.md`). Status: frei · verplant Txx-xx · benutzt.",
+        "Status: frei · verplant Txx-xx · benutzt. Ideen aus Recherchen erst nach Paminas OK.",
         "Messwerte aus den Instagram-Insights nach ca. 48 h: `hooks.py messen H001 --hold 62 --speichern 14 --teilen 5 --start 3`.",
         "",
         HEAD,
@@ -93,8 +92,8 @@ def write_bank(rows):
 
 
 def fokus_of(plan_cell):
-    m = re.match(r"^([A-D])\)", plan_cell)
-    return m.group(1) if m else "S"
+    m = re.match(r"^([ZWS])\)", plan_cell)
+    return m.group(1) if m else "Z"
 
 
 def content_rules(text, label, fails, warns):
@@ -310,7 +309,7 @@ def cmd_auswertung(a):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="Hook-Bank @zeit.reichtum")
+    ap = argparse.ArgumentParser(description="Hook-Bank pamina.best")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("hook")

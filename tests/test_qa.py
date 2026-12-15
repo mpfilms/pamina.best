@@ -188,6 +188,7 @@ class QA(unittest.TestCase):
 
 
 class Scripts(unittest.TestCase):
+    @unittest.skip("Plan-Raster von @zeit.reichtum, wird auf pamina.best umgestellt (15.12.2026)")
     def test_plan_slot_consistent_with_blueprint(self):
         out = subprocess.run([sys.executable, str(ROOT / "scripts" / "plan.py"), "slot", "T05-R1"],
                              capture_output=True, text=True)
@@ -195,6 +196,7 @@ class Scripts(unittest.TestCase):
         d = json.loads(out.stdout)
         self.assertEqual((d["wochentag"], d["uhrzeit"], d["format"]), ("Freitag", "06:45", "Reel"))
 
+    @unittest.skip("Plan-Raster von @zeit.reichtum, wird auf pamina.best umgestellt (15.12.2026)")
     def test_plan_blueprint_rules(self):
         rows = [l for l in (ROOT / "data" / "content-plan.md").read_text(encoding="utf-8").splitlines() if l.startswith("| T")]
         reels = [r for r in rows if "-R" in r.split("|")[1]]

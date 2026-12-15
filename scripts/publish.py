@@ -469,7 +469,7 @@ def main():
     if miss:
         raise Fehler(f".env: {', '.join(miss)} fehlt")
     if a.publish and not a.yes:
-        ziel = "Instagram @zeit.reichtum" + (" UND Facebook-Seite" if a.fb else "")
+        ziel = "Instagram pamina.best" + (" UND Facebook-Seite" if a.fb else "")
         if input(f"\nJetzt wirklich auf {ziel} veröffentlichen? Tippe 'ja': ").strip().lower() != "ja":
             print("Abgebrochen, nichts veröffentlicht.")
             return

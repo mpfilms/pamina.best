@@ -329,7 +329,7 @@ FONT_FALLBACK = {
     "bold": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "small": "/System/Library/Fonts/Supplemental/Arial Italic.ttf",
 }
-HANDLE = "@zeit.reichtum"
+HANDLE = "@pamina.best"
 
 
 def find_font(kind):

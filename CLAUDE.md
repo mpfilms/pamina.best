@@ -1,6 +1,8 @@
-# @zeit.reichtum – Content-Orchestrator
+# pamina.best – Content-Orchestrator
 
-Dieses Repo automatisiert den 11-Agenten-Workflow für den Instagram-Account **@zeit.reichtum** (faceless Reels, Karussells, Stories für Mütter im Mental Load). Absenderin der DMs und Signatur: **Pamina**. Antworte immer auf Deutsch, in **Schweizer Schreibweise (immer „ss“, nie „ß“)** – im Chat wie im Content.
+Dieses Repo automatisiert den Workflow für Paminas persönlichen Instagram-Account **pamina.best** (echte Aufnahmen draussen in Wald und auf dem Hof, Kinder nur von hinten, „Zeit statt Zeug“, ehrlicher „Mein Weg“ zu etwas Eigenem). Absenderin und Stimme: **Pamina** in Ich-Form.
+
+**Eigenständig seit 15.12.2026:** pamina.best hat eigene Daten und Quelldateien und unterscheidet sich klar von @zeit.reichtum (eigenes Repo, gesichtslos, alte Weisheit). Nichts von dort übernehmen. Die frühere Kopie der @zeit.reichtum-Daten liegt nur lokal in `data/private/archiv-zeit.reichtum/` und wird nicht verwendet. Die Agenten `zr-01`–`zr-11`, die Skills und `scripts/plan.py` stammen noch aus der Kopie und werden umgestellt; wo sie `data/brand-dna.md` widersprechen (Sunday Mode, Leuchtturm/Zitate, Fokus A–D, „START“, faceless), gilt die Marken-DNA. Antworte immer auf Deutsch, in **Schweizer Schreibweise (immer „ss“, nie „ß“)** – im Chat wie im Content.
 
 @data/brand-dna.md
 
