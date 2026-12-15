@@ -1,6 +1,6 @@
 ---
 name: content-plan
-description: Erstellt oder aktualisiert den 14-Tage-Content-Plan für pamina.best (Start Montag, pro Woche 5 Reels + 2 Karussells um 19:30, Säulen Z/W/S, Storys postet Pamina selbst) als Tabelle mit Tag & Uhrzeit, Format, Säule, Stil und kurzer Hook-Idee.
+description: Erstellt oder aktualisiert den 14-Tage-Content-Plan für pamina.best (Start Montag, pro Woche 7 Reels um 18:30 + 2 Karussells (Mi, Sa) um 12:30, Säulen Z/W/S, Storys postet Pamina selbst) als Tabelle mit Tag & Uhrzeit, Format, Säule, Stil und kurzer Hook-Idee.
 argument-hint: "(optional) neu erzeugen"
 ---
 

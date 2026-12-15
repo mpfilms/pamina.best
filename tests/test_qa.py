@@ -208,20 +208,20 @@ class Scripts(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         d = json.loads(out.stdout)
         self.assertEqual((d["wochentag"], d["uhrzeit"], d["format"], d["stil"], d["reel_typ"]),
-                         ("Freitag", "19:30", "Reel", "Sprech", "B"))
+                         ("Freitag", "18:30", "Reel", "Sprech", "B"))
 
     def test_plan_blueprint_rules(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         import plan
         rows = plan.build_rows()
         slots = [r["slot"] for r in rows]
-        self.assertEqual(len(slots), 14)  # 1 Feed-Post pro Tag
+        self.assertEqual(len([s for s in slots if s.endswith("-R1")]), 14)  # 7 Reels pro Woche
         self.assertEqual([s for s in slots if s.endswith("-K")], ["T03-K", "T06-K", "T10-K", "T13-K"])  # Mi + Sa
-        self.assertEqual(len([s for s in slots if s.endswith("-R1")]), 10)  # 5 Reels pro Woche
         self.assertFalse(any(plan.is_story(s) for s in slots))  # Storys postet Pamina selbst
-        self.assertTrue(all(r["tag"].endswith("19:30") for r in rows))
+        self.assertTrue(all(r["tag"].endswith("18:30") for r in rows if r["slot"].endswith("-R1")))
+        self.assertTrue(all(r["tag"].endswith("12:30") for r in rows if r["slot"].endswith("-K")))
         codes = [r["fokus"][0] for r in rows]
-        self.assertEqual((codes.count("Z"), codes.count("W"), codes.count("S")), (7, 5, 2))  # ca. 50/35/15
+        self.assertEqual((codes.count("Z"), codes.count("W"), codes.count("S")), (10, 6, 2))
         self.assertTrue(all(("Pitch" in r["fmt"]) == (r["fokus"][0] == "W") for r in rows))
         self.assertEqual(sum(r["stil"] == "Sprech" for r in rows), 2)  # Sprech-Reel-Test 1x pro Woche
 

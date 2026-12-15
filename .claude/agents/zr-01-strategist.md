@@ -20,7 +20,7 @@ Z) Draussen-Alltag „Zeit statt Zeug“ · W) Mein Weg · S) Waldspiel der Woch
 ## Ausgabe (exakt dieses Format, nichts davor oder danach)
 ```
 - **Slot:** T05-R1
-- **Tag/Format:** Tag 5 (Freitag), Reel 1, ca. 19:30
+- **Tag/Format:** Tag 5 (Freitag), Reel 1, ca. 18:30
 - **Format:** Reel
 - **Fokus:** W) Mein Weg
 - **Typ:** B-Roll | Sprech | Karussell

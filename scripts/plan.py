@@ -12,13 +12,13 @@
                                   Plan auf echte Daten legen (Anker = Montag von Plan-Tag 1, wird gemerkt)
 
 Regeln pamina.best (Pamina, 15.12.2026; gilt für Woche 1 = Tag 1-7 und Woche 2 = Tag 8-14):
-- Start Montag. Pro Tag genau 1 Feed-Post um 19:30: 5 Reels (Mo, Di, Do, Fr, So) + 2 Karussells (Mi, Sa).
-- Säulen (data/brand-dna.md): Z Draussen-Alltag „Zeit statt Zeug“ ca. 50 % · W Mein Weg ca. 35 % · S Waldspiel der Woche ca. 15 %.
-  Mo Z · Di W · Mi S (Karussell „Waldspiel der Woche“) · Do Z · Fr W (Sprech-Reel-Test) · Sa W in Woche 1, Z in Woche 2 · So Z.
+- Start Montag. Pro Woche 7 Reels (täglich 18:30) + 2 Karussells (Mi „Waldspiel der Woche“, Sa „Mein Weg“, je 12:30).
+- Säulen (data/brand-dna.md): Z Draussen-Alltag „Zeit statt Zeug“ · W Mein Weg · S Waldspiel der Woche.
+  Reels: Mo Z · Di W · Mi Z · Do Z · Fr W (Sprech-Reel-Test) · Sa Z · So Z. → pro Woche Z 5 · W 3 · S 1.
 - Stil: B-Roll (echte Aufnahmen mit Text-Hook) · Sprech (Pamina spricht, Test 1× pro Woche) · Karussell.
 - Ausrichtung: Mein-Weg-Posts = Pitch (leiser Hinweis, Keyword erst, wenn in Meta eingerichtet), sonst Nurture.
   Verkauft wird in Storys und DMs; Storys postet Pamina selbst, sie stehen nicht im Plan.
-- Reel-Typ: Z- und So-Reels = A „Ein Satz“ (nur Hook, max. ca. 10 Wörter), W-Reels = B „Schichten“.
+- Reel-Typ: W-Reels (Di, Fr) = B „Schichten“, alle anderen Reels = A „Ein Satz“.
 - Slide-Design wechselt nur von Tag zu Tag: ungerade Tage „glas“, gerade Tage „ohne“.
 """
 import datetime
@@ -59,31 +59,34 @@ def slide_design(day):
     return "glas" if day % 2 else "ohne"
 
 
-FEED_TIME = "19:30"
-# Wochentag (0 = Montag) → (Format, Säule in Woche 1, Säule in Woche 2, Stil)
+FEED_TIME = "18:30"
+CAROUSEL_TIME = "12:30"   # Mi + Sa zusätzlich zum Reel; zwei Posts nie zur selben Zeit
+# Wochentag (0 = Montag) → (Säule Reel, Stil Reel, Säule Karussell oder None)
 WEEK = {
-    0: ("R", "Z", "Z", "B-Roll"),
-    1: ("R", "W", "W", "B-Roll"),
-    2: ("K", "S", "S", "Karussell"),
-    3: ("R", "Z", "Z", "B-Roll"),
-    4: ("R", "W", "W", "Sprech"),
-    5: ("K", "W", "Z", "Karussell"),
-    6: ("R", "Z", "Z", "B-Roll"),
+    0: ("Z", "B-Roll", None),
+    1: ("W", "B-Roll", None),
+    2: ("Z", "B-Roll", "S"),
+    3: ("Z", "B-Roll", None),
+    4: ("W", "Sprech", None),
+    5: ("Z", "B-Roll", "W"),
+    6: ("Z", "B-Roll", None),
 }
 
 
 def build_rows():
     rows = []
-    for day in range(1, 15):
-        wd = (day - 1) % 7
-        kind, z1, z2, stil = WEEK[wd]
-        code = z1 if day <= 7 else z2
-        short = WEEKDAYS[wd][:2]
-        slot = f"T{day:02d}-R1" if kind == "R" else f"T{day:02d}-K"
-        fmt = "Reel 1" if kind == "R" else "Karussell"
+
+    def row(slot, day, time, fmt, code, stil):
         ausr = "Pitch" if code == "W" else "Nurture"
-        rows.append({"slot": slot, "tag": f"Tag {day} · {short} · {FEED_TIME}", "fmt": f"{fmt} · {ausr}",
-                     "fokus": f"{code}) {FOCUS[code]}", "stil": stil, "thema": NO_THEME, "hook": OPEN})
+        rows.append({"slot": slot, "tag": f"Tag {day} · {WEEKDAYS[(day - 1) % 7][:2]} · {time}",
+                     "fmt": f"{fmt} · {ausr}", "fokus": f"{code}) {FOCUS[code]}", "stil": stil,
+                     "thema": NO_THEME, "hook": OPEN})
+
+    for day in range(1, 15):
+        reel, stil, karussell = WEEK[(day - 1) % 7]
+        if karussell:
+            row(f"T{day:02d}-K", day, CAROUSEL_TIME, "Karussell", karussell, "Karussell")
+        row(f"T{day:02d}-R1", day, FEED_TIME, "Reel 1", reel, stil)
     return rows
 
 
@@ -107,7 +110,7 @@ def write_plan(rows):
         "# 14-Tage-Content-Plan pamina.best",
         "",
         "Start Montag · erzeugt mit `python3 scripts/plan.py generate`.",
-        "Pro Woche: 5 Reels (Mo, Di, Do, Fr, So) + 2 Karussells (Mi, Sa), je 1 Feed-Post um 19:30. Storys postet Pamina selbst.",
+        "Pro Woche: 7 Reels (täglich 18:30) + 2 Karussells (Mi Waldspiel, Sa Mein Weg, je 12:30). Storys postet Pamina selbst.",
         "Säulen: Z Draussen-Alltag „Zeit statt Zeug“ · W Mein Weg · S Waldspiel der Woche (siehe `data/brand-dna.md`).",
         "Stil: B-Roll (echte Aufnahmen mit Text-Hook) · Sprech (Pamina spricht, Test 1× pro Woche) · Karussell.",
         "Slide-Design: ungerade Tage „glas“, gerade Tage „ohne“.",
