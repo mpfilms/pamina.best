@@ -46,3 +46,11 @@ venv/
 *.log
 .vscode/
 .idea/
+
+# Alte Videos fürs Reposting (nur lokal)
+alte-videos/
+
+# Nischen-Optimierer: Prompt einer Dritten (Anni Hofmann) und seine Ergebnisse – nur lokal
+.claude/agents/nischen-optimierer.md
+output/nischen-optimierer-*
+CLAUDE.local.md

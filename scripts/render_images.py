@@ -456,8 +456,8 @@ DESIGNS = ("foto", "glas", "ohne", "karte")  # „foto“ = pamina.best (15.12.2
 LIGHT = {"h": (245, 239, 230), "k": (226, 205, 178), "s": (214, 202, 188), "n": (240, 233, 222),
          "b": (250, 245, 238), "m": (47, 38, 32), "a": (226, 205, 178), "line": (214, 202, 188),
          "q": (245, 239, 230)}
-# pamina.best: Text direkt aufs echte Foto, Weiss, Akzent im Rot ihrer Jacke („roter Becher“), Montserrat Bold Italic
-RED = (186, 64, 52)
+# pamina.best: Text direkt aufs echte Foto, Weiss, Akzent Bordeauxrot #7B2D3A (Pamina, 16.12.2026), Montserrat Bold Italic
+RED = (123, 45, 58)
 FOTO = {"h": (255, 255, 255), "k": (255, 255, 255), "s": (240, 236, 232), "n": (250, 248, 245),
         "b": (255, 255, 255), "m": (255, 255, 255), "a": (255, 255, 255), "line": RED, "q": (255, 255, 255),
         "marker": RED}

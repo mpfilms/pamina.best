@@ -36,7 +36,9 @@ Verkauft wird in Storys und DMs, nicht im Feed. Feed-Reels bauen Vertrauen und R
 
 **Rhythmus (Pamina, 15.12.2026):** pro Woche 7 Reels (täglich 18:30) und 2 Karussells (Mi „Waldspiel der Woche“, Sa „Mein Weg“, je 12:30, damit zwei Posts nie gleichzeitig kommen). Storys postet Pamina selbst. Karussells bringen bei kleinen Kanälen weniger neue Leute als Reels, dafür mehr Speichern und Teilen.
 
-**Design (Pamina, 15.12.2026):** Text direkt auf Paminas echtem Foto oder Video (Slide-Design „foto“), Schrift in Weiss (#FFFFFF), Akzent im Rot ihrer Jacke (markierte Wörter rot hinterlegt), keine Karten, keine Erdton-Creme von @zeit.reichtum.
+**Design (Pamina, 15.12.2026):** Text direkt auf Paminas echtem Foto oder Video (Slide-Design „foto“), Schrift in Weiss (#FFFFFF), Akzent Bordeauxrot #7B2D3A (markierte Wörter bordeauxrot hinterlegt; Pamina, 16.12.2026: lesbarer auf Wald und Wiese als Salbeigrün), keine Karten, keine Erdton-Creme von @zeit.reichtum.
+
+**Ton bei echten Aufnahmen (Pamina, 16.12.2026):** Den Originalton jedes eigenen Videos (B-Roll und Sprech) **immer zuerst abhören** (Abschrift mit Spracherkennung und Geräusche prüfen) und erst dann entscheiden. Trägt der Ton den Moment (z. B. ein Kind zählt, Schritte im Laub, Wind am Holzstapel, Paminas eigene Stimme), bleibt er vorne und Musik kommt höchstens leise darunter oder gar nicht. Stören Gespräche im Hintergrund, fremde Musik, Verkehr, Windrauschen im Mikrofon, unpassende Worte oder private Details (Namen, Orte), wird der Originalton stumm geschaltet und ein Lied aus `medien/musik/` (Soundstripe) darübergelegt. Die Entscheidung steht mit Grund im Post (Agent 4, Zeile „Originalton“).
 
 **Schrift (Pamina, 15.12.2026):** Montserrat Bold Italic für Hooks und Überschriften (wie auf Paminas bisherigen Reels), Montserrat Regular für längeren Text. Keine Serifenschrift (Playfair gehört zu @zeit.reichtum), nicht die Instagram-Schrift „Strong“.
 

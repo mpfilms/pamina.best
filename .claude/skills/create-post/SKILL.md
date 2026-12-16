@@ -103,4 +103,5 @@ Erst **nach** bestandenem `--final`.
 - Ein Satz vorab zu Annahmen (z. B. aus welchem Plan-Slot Typ/Fokus stammen).
 - Danach die Post-Datei **vollständig und unverändert** in der Reihenfolge 1, 2 & 3, 4, 5, 6, 7, 8, 9, 10 (bei Pitch + 11), gut lesbar auf dem Handy (die Codeblöcke der Prompts bleiben Codeblöcke).
 - Ohne HTML-Kommentare. Am Ende der Hinweis, wo die Datei und die Bilder liegen (oder warum keine erzeugt wurden), und was als Nächstes passt (z. B. „Reel 2 von Tag 5").
+- **Originalton abhören (Pamina, 16.12.2026):** Bei echten Videos vor Agent 4 den Ton abhören: Tonspur mit `ffmpeg` herauslösen, mit Spracherkennung (z. B. faster-whisper) abschreiben und Geräusche prüfen. Abschrift und Geräusch-Notiz an Agent 4 übergeben; er entscheidet „behalten“ oder „stumm + Musik“ (`data/brand-dna.md`).
 - **Bei Reels zusätzlich die Hochlade-Schritte:** `reel.mp4` in Instagram hochladen → Titelbild `cover.jpg` wählen → Musik: Trend-Sound aus „Gespeichert“ im Klangbild von Agent 4 → Lautstärke mischen (Originalton ca. 60-70 %, Trend ca. 10-20 %) → Caption einfügen.
