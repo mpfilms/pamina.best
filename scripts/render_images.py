@@ -370,20 +370,42 @@ class Fonts:
 
 
 STYLE_FONT = {"n": "text", "b": "bold", "m": "bold", "a": "accent"}
+# Frage als Sticker (Pamina, 16.12.2026): beim Design „foto“ steht die Frage an die Follower auf einer abgerundeten
+# Bordeaux-Box (#7B2D3A), Montserrat Bold Italic, etwas grösser, mit Abstand zum übrigen Text. render_slide setzt den Schalter.
+FRAGE_BOX = {"an": False}
+FRAGE_BOX_ALPHA = 224  # ca. 88 % Deckkraft (Pamina, 17.12.2026: Bordeaux-Fläche der Frage leicht transparent)
+TEXT_POS = {"pos": "mitte"}  # mitte | unten (Text unter Gesicht/Kind, z. B. Story mit Person oder Kind in der Bildmitte)
 
 
 def layout_block(draw, fonts, art, text, scale, W, max_w):
     """→ (zeilen, zeilenhöhe, abstand_danach); zeile = [(wort, stil, font, breite)]."""
     base = {"h": 0.074, "k": 0.052, "p": 0.046, "pb": 0.046, "q": 0.050, "src": 0.029}[art] * W * scale
+    box = art == "q" and FRAGE_BOX["an"]
+    if box:
+        base *= 1.12
+        max_w = max_w - 2 * W * 0.045  # Innenabstand der Box
     if art == "q":  # Frage (Pamina, 06.12.2026): Montserrat kursiv, etwas grösser als die Antwort, Absatz danach
         ws = strip_marks(text).replace("==", "").replace("**", "").split()
         if len(ws) > 3:  # die letzten zwei Wörter zusammenhalten, damit kein kurzes Wort allein auf der Zeile steht
             ws = ws[:-2] + [ws[-2] + " " + ws[-1]]
         words = [(w, "q") for w in ws]
-        fmap = {"q": fonts.get("small", base)}
-    elif art == "h":
-        words = [(w, "h") for w in strip_marks(text).split()]
-        fmap = {"h": fonts.get("head", base)}
+        fmap = {"q": fonts.get("head" if box else "small", base)}
+    elif art == "h":  # Hook: ==Wort== bordeaux hinterlegt wie im Fliesstext (Pamina, 17.12.2026)
+        words, on = [], False
+        for tok in text.strip().split():
+            starts, ends = tok.lstrip("„\"*_").startswith("=="), tok.rstrip(".,!?:;“\"*_").endswith("==")
+            mark = on or starts
+            if starts and not ends:
+                on = True
+            if ends:
+                on = False
+            clean = strip_marks(tok.replace("==", "")) or tok.replace("==", "")
+            if mark:  # Satzzeichen nach dem markierten Wort ausserhalb der Bordeaux-Fläche
+                core = clean.rstrip(".,!?:;“\"")
+                words.append((core, "hm", clean[len(core):]) if core and core != clean else (clean, "hm"))
+            else:
+                words.append((clean, "h"))
+        fmap = {"h": fonts.get("head", base), "hm": fonts.get("head", base), "tail": fonts.get("head", base)}
     elif art == "k":
         words = [(w, "k") for w in text.split()]
         fmap = {"k": fonts.get("accent", base)}
@@ -415,6 +437,9 @@ def layout_block(draw, fonts, art, text, scale, W, max_w):
     gap = base * (0.55 if art in ("h", "k") else 0.6 if art == "pb" else 0.75)
     if art == "q" or (art == "h" and text.rstrip(" *_=").endswith("?")):
         gap = base * 1.05  # nach einer Frage ein kleiner Absatz
+    if box:
+        lh = base * 1.3
+        gap = base * 1.6   # Box braucht oben und unten Luft (Innenabstand + Abstand zum Text)
     return lines, lh, gap, space
 
 
@@ -468,18 +493,27 @@ DARK = {"h": PALETTE["head"], "k": PALETTE["accent"], "s": PALETTE["muted"], "n"
 
 def draw_text(draw, laid, colors, y, W, marker=True, only_color=None):
     """Zeichnet die gesetzten Blöcke; only_color = alles einfarbig (für den Schatten)."""
-    for art, lines, lh, gap, space in laid:
+    for bi, (art, lines, lh, gap, space) in enumerate(laid):
+        if art == "q" and FRAGE_BOX["an"] and lines:
+            px, py = W * 0.045, lh * 0.32
+            y += py * 1.4 if bi else 0
+            if only_color is None:
+                lws = [sum(it[3] + it[6] for it in ln) + space * (len(ln) - 1) for ln in lines]
+                bw = max(lws) + 2 * px
+                asc, desc = lines[0][0][2].getmetrics()
+                draw.rounded_rectangle(((W - bw) / 2, y - py, (W + bw) / 2, y + lh * (len(lines) - 1) + asc + desc + py * 0.6),
+                                       radius=round(W * 0.03), fill=tuple(colors.get("marker", RED))[:3] + (FRAGE_BOX_ALPHA,))
         for line in lines:
             lw = sum(it[3] + it[6] for it in line) + space * (len(line) - 1)
             x = (W - lw) / 2
             for i, (word, st, f, ww, tail, tf, tw) in enumerate(line):
-                if st == "m" and marker and only_color is None:
-                    nxt = i + 1 < len(line) and line[i + 1][1] == "m"
+                if st in ("m", "hm") and marker and only_color is None:
+                    nxt = i + 1 < len(line) and line[i + 1][1] == st
                     asc, desc = f.getmetrics()
                     draw.rounded_rectangle((x - 6, y + asc * 0.18, x + ww + (space if nxt else 0) + 6, y + asc + desc * 0.6),
                                            6, fill=colors.get("marker", PALETTE["marker"]))
-                fill = only_color or colors[st]
-                if only_color is not None and st == "m":
+                fill = only_color or colors["h" if st == "hm" else st]
+                if only_color is not None and st in ("m", "hm"):
                     fill = (0, 0, 0, 0)  # markiertes Wort steht auf dem Marker, braucht keinen Schatten
                 draw.text((x, y), word, font=f, fill=fill)
                 if tail:
@@ -495,6 +529,7 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
     „karte“ = alte deckende Creme-Karte. Innerhalb eines Posts immer derselbe Look."""
     W, H = img.size
     img = img.convert("RGBA")
+    FRAGE_BOX["an"] = design == "foto" and slide["nr"] == total  # Box nur für die Schlussfrage an die Follower
     cx0, cy0, cx1, cy1, pad, footer_h, avail_top, avail_bot = card_box(W, H)
     colors = DARK if design == "karte" else FOTO if design == "foto" else LIGHT
 
@@ -520,6 +555,12 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
         d.rounded_rectangle((cx0, cy0, cx1, cy1), 22, fill=(30, 22, 16, alpha), outline=(245, 239, 230, 110), width=2)
         img = Image.alpha_composite(img, tint)
     else:  # ohne / foto: weicher Verlauf nur hinter dem Text, keine Fläche
+        if TEXT_POS["pos"] == "unten":
+            scale, _laid, _th = fit_scale(ImageDraw.Draw(img), fonts, slide, W, H, scale)
+            while _th > H * (0.34 if H / W < 1.5 else 0.28) and scale > 0.5:  # unten nur wenig Platz: Schrift verkleinern statt nach oben wachsen
+                scale, _laid, _th = fit_scale(ImageDraw.Draw(img), fonts, slide, W, H, scale * 0.92)
+            avail_top = max(avail_top, round((avail_bot if H / W < 1.5 else H * 0.88) - _th))  # Karussell: über der Fusszeile
+            avail_bot = avail_top + _th
         veil = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(veil).ellipse((cx0 - W * 0.15, avail_top - H * 0.04, cx1 + W * 0.15, avail_bot + H * 0.04),
                                      fill=(25, 18, 12, 95))
@@ -535,11 +576,13 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
     draw = ImageDraw.Draw(img)
     _, laid, total_h = fit_scale(draw, fonts, slide, W, H, scale)
     y = avail_top + (avail_bot - avail_top - total_h) / 2
+    if TEXT_POS["pos"] == "unten" and design in ("ohne", "foto"):
+        y = avail_top
     if design != "karte":  # weicher Schatten für Lesbarkeit auf dem Foto
         sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
         draw_text(ImageDraw.Draw(sh), laid, colors, y + 2, W, only_color=(0, 0, 0, 150))
         img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(5)))
-        draw = ImageDraw.Draw(img)
+        draw = ImageDraw.Draw(img, "RGBA")  # RGBA: halbtransparente Frage-Box wird mit dem Foto gemischt
     draw_text(draw, laid, colors, y, W)
 
     # Fusszeile (Pamina, 2026-11-24): Story ohne Fusszeile (Instagram zeigt Fortschritt und Profil oben, unten
@@ -774,8 +817,11 @@ def main():
     ap.add_argument("--only", help="mit --week: nur diese IDs (kommagetrennt)")
     ap.add_argument("--redo", action="store_true", help="mit --week: vorhandene Fotos neu erzeugen")
     ap.add_argument("--pool", action="store_true", help="Slides aus den Pool-Fotos (Agent 6: - **Pool:** …)")
+    ap.add_argument("--text-pos", choices=["mitte", "unten"], default="mitte",
+                    help="unten = Text im unteren Bildteil (nie über Gesicht oder Kind); nur Design foto/ohne")
     ap.add_argument("--design", choices=DESIGNS, help="Slide-Look (Standard: aus dem Plan-Tag)")
     args = ap.parse_args()
+    TEXT_POS["pos"] = args.text_pos
 
     if args.list_models:
         list_models()

@@ -5,7 +5,7 @@ jeder Abschnitt darf nach MUSIK_PAUSE_TAGE Tagen wieder verwendet werden, dassel
   musik.py scan                          neue Dateien in medien/musik/ aufnehmen (benennt sie M01_titel.mp3 usw.)
   musik.py add DATEI [--stimmung TEXT]   einzelne Datei aufnehmen
   musik.py status                        Stücke, Abschnitte, Reichweite in Monaten
-  musik.py pick SLOT [--datum D] [--stimmung TEXT]
+  musik.py pick SLOT [--datum D] [--stimmung TEXT] [--saeule Z|W|S]   bedingte Stücke nur für ihre Säule
   musik.py use SLOT ID START [--datum D]
 
 Dateien liegen nur lokal (medien/ ist git-ignoriert). Lizenz: Nachweis (Proof of License) im Soundstripe-Konto.
@@ -22,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "medien" / "musik"
 LIST = ROOT / "medien" / "musikliste.jsonl"
+ANFANG_SEK = 30     # „nur ruhiger Anfang“: nur Abschnitte in den ersten 30 s
+SELTEN_MALUS = 3    # „selten“: zählt bei der Auswahl, als wäre es 3× öfter verwendet
 EXT = (".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg")
 SEG = 10.0                 # Länge eines Abschnitts in Sekunden (Reels sind 9-10 s lang)
 MUSIK_ZIEL_DB = -19.0     # Ziel-Lautstärke der Musik im Reel (RMS in dBFS); jedes Stück wird darauf angeglichen
@@ -61,6 +63,36 @@ def loudness(path):
                        capture_output=True, text=True)
     m = re.search(r"mean_volume:\s*(-?[\d.]+) dB", r.stderr)
     return round(float(m.group(1)), 1) if m else -18.0
+
+
+def saeule_aus_post(text):
+    """Säule Z/W/S aus der Zeile „- **Fokus:** W) Mein Weg“ eines Posts (None, wenn keine)."""
+    m = re.search(r"\*\*Fokus:\*\*\s*([ZWS])\)", text or "")
+    return m.group(1) if m else None
+
+
+def regel(rec):
+    """Einschränkung eines Stücks aus seiner Notiz „stimmung“ (Pamina, 16.12.2026).
+    → dict(saeulen=set|None, nur_explizit=bool, nur_anfang=bool, selten=bool)"""
+    t = rec.get("stimmung", "") or ""
+    bedingt = t.lower().startswith("bedingt")
+    saeulen = None
+    if bedingt:
+        m = re.search(r"\bnur\b(.*)", t)
+        found = set(re.findall(r"(?<![A-Za-zÄÖÜäöü])([ZWS])(?![A-Za-zÄÖÜäöü])", m.group(1) if m else t))
+        saeulen = found or set()
+    return {"saeulen": saeulen, "nur_explizit": bedingt and "humorvoll" in t.lower(),
+            "nur_anfang": "ruhiger anfang" in t.lower(), "selten": "selten" in t.lower()}
+
+
+def erlaubt(rec, saeule):
+    """Darf das Stück automatisch für diese Säule gewählt werden? Bedingte Stücke nur für ihre Säule."""
+    r = regel(rec)
+    if r["nur_explizit"]:
+        return False
+    if r["saeulen"] is None:
+        return True
+    return saeule in r["saeulen"]
 
 
 def segments(rec):
@@ -118,7 +150,7 @@ def status():
           f"(Bedarf {round(REELS_PRO_MONAT * MUSIK_PAUSE_TAGE / 30)} Abschnitte, vorhanden {tot}).")
 
 
-def pick(slot, datum=None, stimmung=None):
+def pick(slot, datum=None, stimmung=None, saeule=None):
     day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
     recs = read_list()
     for r in recs:  # schon zugeteilt → gleicher Abschnitt (z. B. neu rendern)
@@ -134,12 +166,17 @@ def pick(slot, datum=None, stimmung=None):
             continue
         if stimmung and stimmung.lower() not in r.get("stimmung", "").lower():
             continue
+        if not erlaubt(r, saeule):
+            continue
+        rg = regel(r)
         for s in segments(r):
+            if rg["nur_anfang"] and s >= ANFANG_SEK:
+                continue
             us = [u for u in r.get("verwendet", []) if abs(u["start"] - s) < SEG]
             last = max((datetime.date.fromisoformat(u["datum"]) for u in us), default=None)
             if last and abs((day - last).days) < MUSIK_PAUSE_TAGE:
                 continue
-            cands.append((len(r.get("verwendet", [])), last or datetime.date.min, len(us), s, r))
+            cands.append((len(r.get("verwendet", [])) + (SELTEN_MALUS if rg["selten"] else 0), last or datetime.date.min, len(us), s, r))
     if not cands:
         return None
     cands.sort(key=lambda c: c[:4])
@@ -167,6 +204,7 @@ def main():
     sub.add_parser("status")
     p = sub.add_parser("add"); p.add_argument("datei"); p.add_argument("--stimmung", default="")
     p = sub.add_parser("pick"); p.add_argument("slot"); p.add_argument("--datum"); p.add_argument("--stimmung")
+    p.add_argument("--saeule", choices=["Z", "W", "S"], help="Säule des Posts; bedingte Stücke nur für ihre Säule")
     p = sub.add_parser("use"); p.add_argument("slot"); p.add_argument("id"); p.add_argument("start", type=float)
     p.add_argument("--datum")
     a = ap.parse_args()
@@ -180,7 +218,7 @@ def main():
         r = add(a.datei, a.stimmung)
         print(f"{r['id']}: {r['datei']}" if r else "schon bekannt")
     elif a.cmd == "pick":
-        print(json.dumps(pick(a.slot, a.datum, a.stimmung), ensure_ascii=False, indent=2))
+        print(json.dumps(pick(a.slot, a.datum, a.stimmung, a.saeule), ensure_ascii=False, indent=2))
     else:
         use(a.slot, a.id, a.start, a.datum)
         print(f"{a.slot}: {a.id} ab {a.start:.0f} s eingetragen")

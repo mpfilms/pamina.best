@@ -45,6 +45,24 @@ LEN = {"A": 9.0, "B": 10.0}
 FADE = 0.35
 MUSIK_VOL = 1.0    # Faktor auf die Ziel-Lautstärke der Musik (musik.MUSIK_ZIEL_DB = -19 dBFS); mit --musik-lautstaerke änderbar
 ORIG_VOL = 0.85
+MARK = "\u0001"            # markiertes Wort (==Wort==): Bordeaux hinterlegt wie in den Slides (Pamina, 16.12.2026)
+RED = (123, 45, 58)          # #7B2D3A
+# Typ A: Text oben, nie über dem Kind (Pamina, 16.12.2026). Titelbild: Text im oberen Teil der Mitte (3:4-Profilraster).
+TYP_A_BEREICH = (0.11, 0.36)
+COVER_BEREICH = (0.15, 0.40)
+TYP_B_BEREICH = {"head": (0.15, 0.36), "box_bis": 0.68, "tail": (0.70, 0.79)}
+OHNE_TEXTBOX = {"an": False}  # Typ B: Textbox weglassen, wenn Untertitel im Video stehen
+NUR_WEISS = True   # pamina.best: Schrift immer Weiss, bei hellem Hintergrund mit Schleier (nie Dunkelbraun)
+
+
+def marked(text):
+    """„==Holz.==“ → jedes Wort darin mit MARK davor, übrige Auszeichnung entfernt."""
+    t = re.sub(r"==([^=]+)==", lambda m: " ".join(MARK + w for w in m.group(1).split()), text)
+    return ri.strip_marks(t)
+
+
+def plain(w):
+    return w.replace(MARK, "")
 
 
 # ---------- Post lesen ----------
@@ -68,7 +86,7 @@ def wrap(draw, text, font, max_w):
     lines, cur = [], ""
     for w in text.split():
         t = f"{cur} {w}".strip()
-        if cur and draw.textlength(t, font=font) > max_w:
+        if cur and draw.textlength(plain(t), font=font) > max_w:
             lines.append(cur)
             cur = w
         else:
@@ -99,9 +117,22 @@ def lay(draw, fonts, items, scale, max_w):
 def draw_laid(draw, laid, x0, max_w, y, color):
     for lines, f, lh, gap, align in laid:
         for ln in lines:
-            lw = draw.textlength(ln, font=f)
+            lw = draw.textlength(plain(ln), font=f)
             x = x0 if align == "left" else x0 + (max_w - lw) / 2
-            draw.text((x, y), ln, font=f, fill=color)
+            if MARK not in ln:
+                draw.text((x, y), ln, font=f, fill=color)
+            else:
+                sp = draw.textlength(" ", font=f)
+                ws = ln.split(" ")
+                for i, w in enumerate(ws):
+                    ww = draw.textlength(plain(w), font=f)
+                    if w.startswith(MARK) and isinstance(color, tuple) and len(color) == 3:
+                        nxt = i + 1 < len(ws) and ws[i + 1].startswith(MARK)
+                        asc, desc = f.getmetrics()
+                        draw.rounded_rectangle((x - 8, y + asc * 0.14, x + ww + (sp if nxt else 0) + 8,
+                                                y + asc + desc * 0.55), 8, fill=RED)
+                    draw.text((x, y), plain(w), font=f, fill=(255, 255, 255) if w.startswith(MARK) and color == CREAM else color)
+                    x += ww + sp
             y += lh
         y += gap
     return y
@@ -150,7 +181,7 @@ def block_items(slide, first, typ):
     items = []
     quote = any(a == "src" for a, _ in slide["blocks"])  # Anführungszeichen nur bei echten Zitaten
     for art, text in slide["blocks"]:
-        t = ri.strip_marks(text)
+        t = marked(text)
         if art == "h" and not quote:
             t = t.strip("„“”\"' ")
         if art == "h":
@@ -178,7 +209,8 @@ def build_layers(post, typ, design, tmp, PIL, fonts, color=CREAM, veil=None):
         cuts = cuts[:n + 1]
         cuts[-1] = T
         for i, s in enumerate(slides):
-            img, _, _ = text_layer(PIL, fonts, block_items(s, i == 0, "A"), H * 0.30, H * 0.64, color=color, veil=veil)
+            img, _, _ = text_layer(PIL, fonts, block_items(s, i == 0, "A"), H * TYP_A_BEREICH[0], H * TYP_A_BEREICH[1],
+                                   color=color, veil=veil)
             p = tmp / f"layer-{i + 1}.png"
             img.save(p)
             layers.append((p, cuts[i], cuts[i + 1], i > 0, i < n - 1))
@@ -186,21 +218,21 @@ def build_layers(post, typ, design, tmp, PIL, fonts, color=CREAM, veil=None):
     # Typ B: Überschrift oben, Textbox darunter, Schlusszeile unten – alles bleibt stehen.
     # Erst alle Schleier, dann alle Texte: sonst dunkelt der Schleier der Schlusszeile die Textbox ab.
     head = slides[0]
-    box = slides[1] if len(slides) > 2 else None
+    box = slides[1] if len(slides) > 2 and not OHNE_TEXTBOX["an"] else None
     tail = slides[-1] if len(slides) >= 2 else None
     specs = []  # (name, items, top, bottom, max_w, start, fade_in)
-    _, _, y1 = text_layer(PIL, fonts, block_items(head, True, "B"), H * 0.15, H * 0.36, center=False,
+    _, _, y1 = text_layer(PIL, fonts, block_items(head, True, "B"), H * TYP_B_BEREICH["head"][0], H * TYP_B_BEREICH["head"][1], center=False,
                           color=color, part="text")
-    specs.append(("1", block_items(head, True, "B"), H * 0.15, H * 0.36, W * 0.78, 0.0, False))
+    specs.append(("1", block_items(head, True, "B"), H * TYP_B_BEREICH["head"][0], H * TYP_B_BEREICH["head"][1], W * 0.78, 0.0, False))
     y = y1 + H * 0.045
     if box:
-        _, _, y2 = text_layer(PIL, fonts, block_items(box, False, "B"), y, H * 0.68, max_w=W * 0.74,
+        _, _, y2 = text_layer(PIL, fonts, block_items(box, False, "B"), y, H * TYP_B_BEREICH["box_bis"], max_w=W * 0.74,
                               center=False, color=color, part="text")  # Reels: nie Glas-Karte
-        specs.append(("2", block_items(box, False, "B"), y, H * 0.68, W * 0.74, 1.0, True))
+        specs.append(("2", block_items(box, False, "B"), y, H * TYP_B_BEREICH["box_bis"], W * 0.74, 1.0, True))
         y = y2 + H * 0.05
     if tail:
-        items = [("small", 0.042, ri.strip_marks(t), "center") for _, t in tail["blocks"]]
-        specs.append(("3", items, min(y, H * 0.70), H * 0.79, W * 0.78, 6.0, True))
+        items = [("small", 0.042, marked(t), "center") for _, t in tail["blocks"]]
+        specs.append(("3", items, H * TYP_B_BEREICH["tail"][0] if OHNE_TEXTBOX["an"] else min(y, H * TYP_B_BEREICH["tail"][0]), H * TYP_B_BEREICH["tail"][1], W * 0.78, 6.0, True))
     for part in (("veil", "text") if veil else ("text",)):
         for name, items, top, bottom, mw, start, fin in specs:
             img, _, _ = text_layer(PIL, fonts, items, top, bottom, max_w=mw, center=False, color=color,
@@ -247,7 +279,7 @@ def pick_color(frames, boxes):
     veil = None
     if c_cream >= MIN_CONTRAST:
         color, c = CREAM, c_cream                      # Normalfall: abgedunkeltes Video
-    elif c_dark >= MIN_CONTRAST:
+    elif c_dark >= MIN_CONTRAST and not NUR_WEISS:
         color, c = DARK, c_dark                        # heller Hintergrund (Nebel, Fenster, Schnee)
     else:
         # unruhig (hell und dunkel gemischt): Creme bleibt, weicher dunkler Schleier – so stark wie nötig
@@ -376,11 +408,11 @@ def render_cover(post, base_img, out, PIL, fonts):
     items = [it for it in block_items(post["slides"][0], True, "A") if it[0] == "head"][:1]
     items = [("head", 0.084, t, al) for _, _, t, al in items]
     # Profilraster zeigt die Mitte (3:4) – Text bleibt dort
-    layer, _, _ = text_layer(PIL, fonts, items, H * 0.36, H * 0.64, max_w=W * 0.76)
+    layer, _, _ = text_layer(PIL, fonts, items, H * COVER_BEREICH[0], H * COVER_BEREICH[1], max_w=W * 0.76)
     bb = layer.getchannel("A").getbbox()
     color, veil, _, info = pick_color([img.convert("RGB")], [bb] if bb else [])
     if color != CREAM or veil:
-        layer, _, _ = text_layer(PIL, fonts, items, H * 0.36, H * 0.64, max_w=W * 0.76, color=color, veil=veil)
+        layer, _, _ = text_layer(PIL, fonts, items, H * COVER_BEREICH[0], H * COVER_BEREICH[1], max_w=W * 0.76, color=color, veil=veil)
     img = Image.alpha_composite(img, layer)
     print(f"Titelbild-Schrift: {info}")
     img.convert("RGB").save(out, "JPEG", quality=92)
@@ -407,8 +439,19 @@ def main():
                     help="Titelbild aus dem Foto-Pool (Standard) oder ein Bild aus dem Reel-Video")
     ap.add_argument("--force", action="store_true", help="auch ohne bestandene QA rendern")
     ap.add_argument("--musik", default="auto", help="auto (Standard, wenn Stücke in medien/musik/ liegen) | aus | Stück-ID, z. B. M03")
+    ap.add_argument("--text-pos", choices=["oben", "unten"], default="oben",
+                    help="Typ A: Text oben (Standard) oder unten (wenn oben ein Kind oder Gesicht ist), nie übers Kind")
+    ap.add_argument("--cover-zeit", type=float, default=1.0, help="Sekunde des Videobilds fürs Titelbild (bei --cover video)")
+    ap.add_argument("--laenge", type=float, help="Reel-Länge in Sekunden statt 9/10 s (z. B. Sprech-Reel: ganzer Satz)")
+    ap.add_argument("--ohne-textbox", action="store_true", help="Typ B ohne Textbox (z. B. Sprech-Reel mit eingebrannten Untertiteln)")
+    ap.add_argument("--originalton", choices=["an", "aus"], default="an", help="aus = Originalton stumm, nur Musik")
     ap.add_argument("--musik-lautstaerke", type=float, default=MUSIK_VOL, help="Faktor auf die Musik-Lautstärke (Standard 1,0; 0,7 = leiser)")
     a = ap.parse_args()
+    global TYP_A_BEREICH, COVER_BEREICH
+    if a.text_pos == "unten":
+        TYP_A_BEREICH = (0.58, 0.76)
+        COVER_BEREICH = (0.53, 0.72)
+        TYP_B_BEREICH.update({"head": (0.52, 0.60), "box_bis": 0.75, "tail": (0.75, 0.81)})
 
     path = Path(a.post)
     if not path.exists():
@@ -437,6 +480,9 @@ def main():
             sys.exit("Kein freies Video im Monats-Pool – media.py monat-status zeigt, was fehlt (oder --video PFAD)")
         video, variant = ROOT / pick["datei"], a.variante or pick["variante"]
 
+    OHNE_TEXTBOX["an"] = a.ohne_textbox
+    if a.laenge:
+        LEN[typ] = a.laenge
     T = LEN[typ]
     out_dir = ROOT / "output" / slot
     print(f"{slot}: Typ {typ} ({T:.0f} s), Design {design}, Video {video.name} ({variant})")
@@ -463,7 +509,7 @@ def main():
         out = out_dir / "reel.mp4"
         mpick = None
         if a.musik != "aus":
-            mpick = musik.pick(slot, a.datum)
+            mpick = musik.pick(slot, a.datum, saeule=musik.saeule_aus_post(path.read_text(encoding="utf-8")))
             if a.musik not in ("auto", "aus"):
                 rec = next((x for x in musik.read_list() if x["id"] == a.musik), None)
                 if not rec:
@@ -473,7 +519,7 @@ def main():
             if mpick is None and a.musik == "auto":
                 print("Hinweis: keine Musik verfügbar (medien/musik/ leer oder alle Abschnitte in Pause) – nur Originalton")
         music = (ROOT / mpick["datei"], mpick["start"], mpick.get("laut_db", -18.0)) if mpick else None
-        r = subprocess.run(ffmpeg_cmd(video, layers, variant, T, out, has_audio(video), music, a.musik_lautstaerke),
+        r = subprocess.run(ffmpeg_cmd(video, layers, variant, T, out, has_audio(video) and a.originalton == "an", music, a.musik_lautstaerke),
                            capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f"ffmpeg-Fehler: {r.stderr.strip()[-600:]}")
@@ -486,7 +532,7 @@ def main():
 
         if not a.ohne_cover:
             rec = cover_photo(slot, day) if a.cover == "pool" else None
-            base = Image.open(media.photo_path(rec)) if rec else Image.open(video_frame(video))
+            base = Image.open(media.photo_path(rec)) if rec else Image.open(video_frame(video, a.cover_zeit))
             cpath = out_dir / "cover.jpg"
             render_cover(post, base, cpath, PIL, fonts)
             if rec:

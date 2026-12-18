@@ -41,7 +41,9 @@ def choose_music(slot, total, datum, wanted):
         if not rec:
             sys.exit(f"Unbekanntes Musikstück: {wanted}")
         return rec, 0.0 if rec["dauer"] >= total else sys.exit(f"{wanted} ist mit {rec['dauer']:.0f} s zu kurz für {total:.0f} s")
-    p = musik.pick(slot, datum)
+    post = ROOT / "output" / f"{slot}.md"
+    saeule = musik.saeule_aus_post(post.read_text(encoding="utf-8")) if post.exists() else None
+    p = musik.pick(slot, datum, saeule=saeule)
     if p:
         rec = next(r for r in recs if r["id"] == p["id"])
         start = min(p["start"], max(0.0, rec["dauer"] - total))
@@ -51,7 +53,7 @@ def choose_music(slot, total, datum, wanted):
     import datetime
     day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
     for r in sorted(recs, key=lambda r: len(r.get("verwendet", []))):
-        if r["dauer"] < total or not (ROOT / r["datei"]).exists():
+        if r["dauer"] < total or not (ROOT / r["datei"]).exists() or not musik.erlaubt(r, saeule):
             continue
         if any(abs((day - datetime.date.fromisoformat(u["datum"])).days) <= musik.NACHBAR_TAGE for u in r.get("verwendet", [])):
             continue

@@ -91,6 +91,66 @@ class Mix(unittest.TestCase):
             self.assertEqual(subprocess.run(cmd2, capture_output=True, text=True).returncode, 0)
 
 
+class SaeulenRegel(unittest.TestCase):
+    """Bedingte Stücke nur für ihre Säule (Pamina, 16.12.2026; Automatik 18.12.2026)."""
+    R = {
+        "M01": {"stimmung": "bedingt: nur S Waldspiel, ruhiger Teil; hell, schnelle Hi-Hats"},
+        "M02": {"stimmung": "passt: warmer Beat ~103 BPM; Z Draussen-Alltag, S Waldspiel"},
+        "M03": {"stimmung": "bedingt: nur ruhiger Anfang, W Mein Weg; steigert sich später episch"},
+        "M04": {"stimmung": "bedingt: nur humorvolle Hof-Momente (Z); Western-Klang"},
+        "M06": {"stimmung": "bedingt: selten, W Mein Weg; Piano, kaum Beat"},
+    }
+
+    def test_saeule_aus_post(self):
+        self.assertEqual(musik.saeule_aus_post("- **Fokus:** W) Mein Weg"), "W")
+        self.assertEqual(musik.saeule_aus_post("- **Fokus:** Z) Draussen"), "Z")
+        self.assertIsNone(musik.saeule_aus_post("kein Fokus"))
+
+    def test_erlaubt(self):
+        e = lambda mid, s: musik.erlaubt(self.R[mid], s)
+        self.assertTrue(e("M01", "S")); self.assertFalse(e("M01", "Z")); self.assertFalse(e("M01", "W"))
+        self.assertTrue(e("M02", "Z")); self.assertTrue(e("M02", "W")); self.assertTrue(e("M02", None))
+        self.assertTrue(e("M03", "W")); self.assertFalse(e("M03", "Z"))
+        for s in ("Z", "W", "S", None):
+            self.assertFalse(e("M04", s))  # nur mit ausdrücklichem --musik M04
+        self.assertTrue(e("M06", "W")); self.assertFalse(e("M06", "S"))
+        self.assertFalse(e("M03", None))  # bedingt und Säule unbekannt → nicht automatisch
+
+    def test_regel_flags(self):
+        self.assertTrue(musik.regel(self.R["M03"])["nur_anfang"])
+        self.assertTrue(musik.regel(self.R["M06"])["selten"])
+        self.assertFalse(musik.regel(self.R["M02"])["selten"])
+
+
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg fehlt")
+class SaeulenPick(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self._old = (musik.ROOT, musik.DIR, musik.LIST)
+        musik.ROOT, musik.DIR, musik.LIST = t, t / "medien" / "musik", t / "medien" / "musikliste.jsonl"
+        musik.DIR.mkdir(parents=True)
+        for i in range(3):
+            tone(musik.DIR / f"Stueck {i}.mp3", 65, 300 + i * 50)
+        musik.scan()
+        recs = musik.read_list()
+        recs[0]["stimmung"] = "bedingt: nur S Waldspiel"
+        recs[1]["stimmung"] = "bedingt: nur ruhiger Anfang, W Mein Weg"
+        recs[2]["stimmung"] = "bedingt: nur humorvolle Hof-Momente (Z)"
+        musik.write_list(recs)
+
+    def tearDown(self):
+        musik.ROOT, musik.DIR, musik.LIST = self._old
+        self.tmp.cleanup()
+
+    def test_pick_nach_saeule(self):
+        self.assertEqual(musik.pick("T01-R1", "2026-12-19", saeule="S")["id"], "M01")
+        w = musik.pick("T02-R1", "2026-12-19", saeule="W")
+        self.assertEqual(w["id"], "M02")
+        self.assertLess(w["start"], musik.ANFANG_SEK)  # nur der ruhige Anfang
+        self.assertIsNone(musik.pick("T03-R1", "2026-12-19", saeule="Z"))  # M04-artig: nie automatisch
+
+
 if __name__ == "__main__":
     unittest.main()
 
