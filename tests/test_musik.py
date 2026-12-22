@@ -63,6 +63,18 @@ class Musik(unittest.TestCase):
         self.assertIsNone(musik.pick("T20-R1", (d + datetime.timedelta(days=17)).isoformat()))
         self.assertIsNotNone(musik.pick("T21-R1", (d + datetime.timedelta(days=60)).isoformat()))
 
+    def test_leiser_anfang_wird_uebersprungen(self):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                        "sine=frequency=440:duration=35,volume='if(lt(t,2),0,1)':eval=frame",
+                        str(musik.DIR / "Leise.mp3")], check=True)
+        musik.scan()
+        rec = next(r for r in musik.read_list() if "leise" in r["datei"].lower())
+        self.assertTrue(musik.leiser_anfang(rec, 0))
+        self.assertGreater(musik.erster_abschnitt(rec), 0)
+        laut = musik.read_list()[0]
+        self.assertFalse(musik.leiser_anfang(laut, 0))
+        self.assertEqual(musik.erster_abschnitt(laut), 0)
+
     def test_same_slot_gets_same_segment(self):
         d = "2026-11-18"
         a = musik.pick("T03-R1", d)

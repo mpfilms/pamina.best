@@ -95,6 +95,41 @@ def erlaubt(rec, saeule):
     return saeule in r["saeulen"]
 
 
+LEISE_DB = 12.0           # Abschnitt beginnt „leise“, wenn die erste Sekunde > 12 dB unter dem Stück liegt
+
+
+def anfang_db(rec, start):
+    """Mittlere Lautstärke (dBFS) der ersten Sekunde ab start; None, wenn ffmpeg fehlt."""
+    if not shutil.which("ffmpeg"):
+        return None
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(start), "-t", "1", "-i", str(ROOT / rec["datei"]),
+                        "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.search(r"mean_volume: (-?[\d.]+) dB", r.stderr)
+    return float(m.group(1)) if m else None
+
+
+def leiser_anfang(rec, start):
+    """True, wenn der Abschnitt mit einem Einblenden/Stille beginnt (Musik wäre ab Sekunde 0 nicht hörbar).
+    Nur der Liedanfang (Abschnitt 0) wird gemessen; das Ergebnis steht danach in der Liste (anfang_leise)."""
+    if start > 0:
+        return False
+    if "anfang_leise" not in rec:
+        db = anfang_db(rec, 0)
+        rec["anfang_leise"] = bool(db is not None and db < rec.get("laut_db", -18.0) - LEISE_DB)
+        recs = read_list()
+        for x in recs:
+            if x["id"] == rec["id"]:
+                x["anfang_leise"] = rec["anfang_leise"]
+        write_list(recs)
+    return rec["anfang_leise"]
+
+
+def erster_abschnitt(rec):
+    """Erster Abschnitt, in dem die Musik sofort hörbar ist (für fest gewählte Stücke, --musik Mxx)."""
+    segs = segments(rec)
+    return next((s for s in segs if not leiser_anfang(rec, s)), segs[0])
+
+
 def segments(rec):
     """Anfangszeiten der vollständigen 10-Sekunden-Abschnitte eines Stücks."""
     d, out, t = rec["dauer"], [], 0.0
@@ -171,6 +206,8 @@ def pick(slot, datum=None, stimmung=None, saeule=None):
         rg = regel(r)
         for s in segments(r):
             if rg["nur_anfang"] and s >= ANFANG_SEK:
+                continue
+            if leiser_anfang(r, s):
                 continue
             us = [u for u in r.get("verwendet", []) if abs(u["start"] - s) < SEG]
             last = max((datetime.date.fromisoformat(u["datum"]) for u in us), default=None)

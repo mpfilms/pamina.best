@@ -514,7 +514,7 @@ def main():
                 rec = next((x for x in musik.read_list() if x["id"] == a.musik), None)
                 if not rec:
                     sys.exit(f"Unbekanntes Musikstück: {a.musik}")
-                mpick = {"id": rec["id"], "datei": rec["datei"], "start": musik.segments(rec)[0], "schon_verwendet": False,
+                mpick = {"id": rec["id"], "datei": rec["datei"], "start": musik.erster_abschnitt(rec), "schon_verwendet": False,
                          "laut_db": rec.get("laut_db", -18.0)}
             if mpick is None and a.musik == "auto":
                 print("Hinweis: keine Musik verfügbar (medien/musik/ leer oder alle Abschnitte in Pause) – nur Originalton")
