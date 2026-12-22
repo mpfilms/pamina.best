@@ -75,6 +75,19 @@ class Musik(unittest.TestCase):
         self.assertFalse(musik.leiser_anfang(laut, 0))
         self.assertEqual(musik.erster_abschnitt(laut), 0)
 
+    def test_neuer_ausschnitt_weit_weg_vom_alten(self):
+        a = musik.pick("T01-R1", "2026-11-01")
+        musik.use("T01-R1", a["id"], a["start"], "2026-11-01")
+        later = None
+        for i, day in enumerate(("2026-11-05", "2026-11-09", "2026-11-13")):
+            p = musik.pick(f"T0{i + 2}-R1", day)
+            musik.use(f"T0{i + 2}-R1", p["id"], p["start"], day)
+            if p["id"] == a["id"]:
+                later = p
+                break
+        self.assertIsNotNone(later)
+        self.assertGreaterEqual(abs(later["start"] - a["start"]), 20)
+
     def test_same_slot_gets_same_segment(self):
         d = "2026-11-18"
         a = musik.pick("T03-R1", d)

@@ -213,11 +213,16 @@ def pick(slot, datum=None, stimmung=None, saeule=None):
             last = max((datetime.date.fromisoformat(u["datum"]) for u in us), default=None)
             if last and abs((day - last).days) < MUSIK_PAUSE_TAGE:
                 continue
-            cands.append((len(r.get("verwendet", [])) + (SELTEN_MALUS if rg["selten"] else 0), last or datetime.date.min, len(us), s, r))
+            alle = r.get("verwendet", [])
+            lied_zuletzt = max((datetime.date.fromisoformat(u["datum"]) for u in alle), default=datetime.date.min)
+            abstand = min((abs(u["start"] - s) for u in alle), default=9999.0)  # weit weg von früheren Ausschnitten
+            cands.append((len(alle) + (SELTEN_MALUS if rg["selten"] else 0), lied_zuletzt, len(us), -abstand, s, r))
     if not cands:
         return None
-    cands.sort(key=lambda c: c[:4])
-    n, last, k, s, r = cands[0]
+    # Reihenfolge: wenig verwendetes Lied, am längsten nicht gehört, frischer Abschnitt, möglichst weit weg
+    # von den bisherigen Startpunkten dieses Lieds (so klingt jede Verwendung anders)
+    cands.sort(key=lambda c: c[:5])
+    n, last, k, _, s, r = cands[0]
     return {"id": r["id"], "datei": r["datei"], "start": s, "laenge": SEG, "schon_verwendet": False,
             "laut_db": r.get("laut_db", -18.0)}
 
