@@ -40,7 +40,9 @@ def choose_music(slot, total, datum, wanted):
         rec = next((r for r in recs if r["id"] == wanted), None)
         if not rec:
             sys.exit(f"Unbekanntes Musikstück: {wanted}")
-        return rec, 0.0 if rec["dauer"] >= total else sys.exit(f"{wanted} ist mit {rec['dauer']:.0f} s zu kurz für {total:.0f} s")
+        if rec["dauer"] < total:
+            sys.exit(f"{wanted} ist mit {rec['dauer']:.0f} s zu kurz für {total:.0f} s")
+        return rec, min(musik.erster_abschnitt(rec), max(0.0, rec["dauer"] - total))  # leisen Liedanfang überspringen
     post = ROOT / "output" / f"{slot}.md"
     saeule = musik.saeule_aus_post(post.read_text(encoding="utf-8")) if post.exists() else None
     p = musik.pick(slot, datum, saeule=saeule)
