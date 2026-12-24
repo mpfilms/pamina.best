@@ -70,6 +70,8 @@ Suche nach Accounts, die **nicht** auf der Liste stehen und auffallen: schnell g
 - **(a) Thema des Monats / Saison:** Suchworte zum aktuellen Monat (z. B. Januar: Neujahr, Vorsätze, schlechtes Gewissen, Teilzeit; Frühling: Ostern ohne Kaufen, erste warme Tage draussen).
 - **(b) Wo die Zielgruppe kommentiert oder kauft:** Accounts für Mamas mit Angeboten (Coaching, Kurse, Produkte) und aktiven Kommentaren. Bei 2–3 ihrer Posts zählen, wie viele der sichtbaren Kommentare **Kaufinteresse** zeigen (Frage nach Link, Preis, Keyword-Kommentar), z. B. „7 von 40 sichtbaren Kommentaren“. **Nur zählen:** keine Profile von Kommentatorinnen öffnen, keine Namen oder Handles von Kommentatorinnen notieren (Privatsphäre).
 - **(c) International** (englisch, z. B. „outdoor family“, „forest school activities“, „slow motherhood“, „mom side hustle honest“): Formate, die im deutschsprachigen Raum noch nicht angekommen sind. Im Bericht als **„international“** markieren; sie sind Ideengeber, keine Listen-Kandidaten.
+- **Hinweise zuerst:** Vor der Suche alle Dateien `data/private/nischen-radar/hinweis-*.md` lesen und die dort genannten Kandidaten zuerst prüfen.
+- **Stichwortsuche:** Instagram-Stichwortsuche (`https://www.instagram.com/explore/search/keyword/?q=…`) mit **kurzen Begriffen von 2–3 Wörtern** nutzen (z. B. „mama 2027“, „mom guilt“, „teilzeit mama“); lange Suchen bleiben leer.
 - **Wege:** „Ähnliche Accounts“ auf Profilen, Account-Suche, **Hashtag-Seiten** (erlaubt, zeigen aber oft nur Anzeigenamen), Paminas „Gefolgt“-Liste.
 - **Suchworte protokollieren** in `data/private/nischen-radar/suchworte.md` (Datum, Richtung a/b/c, Suchwort, Ergebnis kurz). **Nie dieselben Suchworte in zwei Läufen hintereinander**; vor dem Lauf die Datei lesen. Fehlt sie, anlegen.
 
