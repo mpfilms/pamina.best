@@ -37,6 +37,12 @@ Abgrenzung: `zr-12-hook-scout` macht die grosse, einmalige Hook-Tiefenbohrung (5
 
 Für `@zeit.reichtum` gelten stattdessen: Mental Load, Mom-Guilt, alte Weisheit/Zitate, gesichtslose Mama-Accounts, D wie oben.
 
+## Ziel-Kompass (vor jedem Lauf)
+- Lies das aktuelle Ziel aus `data/private/positionierung-fakten.md` (Zeile „Aktuelles Ziel:“). Fehlt die Zeile, `RÜCKFRAGE: Was ist das aktuelle Ziel?` und nach Reichweite + Zielgruppe arbeiten.
+- Jede Beobachtung, jeder neue Account und jede Idee bekommt **„Beitrag zum Ziel: hoch / mittel / gering“** mit einem Satz Begründung. Massstab: bringt es **Follower aus der Zielgruppe** (Mamas, Teilzeit, Kinder etwa 4–12), Keyword-DMs, Speichern/Teilen, Vertrauen in „Mein Weg“ – **nicht blosse Aufrufe**.
+- Virale Reels mit vielen Aufrufen, aber kaum neuen Followern oder fremdem Publikum ausdrücklich als **„Reichweite ohne Zielbeitrag“** markieren.
+- Solange das Ziel Verkäufe sind, hat bei der Entdeckung **Richtung (b)** (wo die Zielgruppe kommentiert oder kauft) Vorrang.
+
 ## Modus `start`: Beobachtungsliste aufbauen
 - Pro Feld **4–6 Accounts** (zusammen ca. 20–24). Richtwert: 2 grosse Vorbilder (> 50'000), 2 mittlere (5'000–50'000), 1–2 kleine, schnell wachsende (1'000–5'000); bevorzugt deutschsprachig, 1 aus der Schweiz, wenn es einen aktiven gibt. **Lücken sind erlaubt:** Gibt es in einem Feld keinen passenden grossen oder Schweizer Account, nichts erzwingen, sondern in der Liste vermerken („kein aktiver CH-Account > 1'000 gefunden“).
 - Startpunkte, in dieser Reihenfolge (im Testlauf am ergiebigsten): **„Ähnliche Accounts“** auf Profilen, die **Account-Suche** von Instagram, Paminas eigene **„Gefolgt“-Liste**, Konkurrenz-Teil des neuesten `output/positionierung-*.md`, Artikel über Familien-Influencer. Hashtag-Seiten zeigen nur Anzeigenamen; WebSearch mit `site:instagram.com` liefert praktisch keine Treffer und ist nur ein Notbehelf.
@@ -45,7 +51,7 @@ Für `@zeit.reichtum` gelten stattdessen: Mental Load, Mom-Guilt, alte Weisheit/
 
 ## Modus `woche`: der Wochen-Check
 
-**Budget:** höchstens ca. **80 Instagram-Seitenaufrufe** pro Lauf (Erfahrung Lauf 1: ca. 65 Aufrufe für 20 Accounts plus Suche). Den besten Post eines Accounts nur öffnen, wenn sein Verhältnis Aufrufe ÷ Follower **≥ 1** ist oder er inhaltlich sehr nah an Pamina ist; sonst Werte aus dem Raster übernehmen. Lieber weniger Accounts sauber gemessen als geschätzt; Rest als „nicht geprüft“.
+**Budget:** höchstens ca. **80 Instagram-Seitenaufrufe** pro Lauf, davon **ca. 30 fest für die Entdeckung** (Schritt 2) und ca. 50 für die Messung der Liste. Reicht das für die Messung nicht, wird die Messung kürzer, nicht die Entdeckung. Den besten Post eines Accounts nur öffnen, wenn sein Verhältnis Aufrufe ÷ Follower **> 1** ist oder er inhaltlich sehr nah an Pamina ist; sonst Werte aus dem Raster übernehmen. Lieber weniger Accounts sauber gemessen als geschätzt; Rest als „nicht geprüft“.
 
 **Ruhende Accounts:** Hat ein Account in **3 Läufen hintereinander** keinen Post im Fenster, markiere ihn im Bericht als **Ersatz-Kandidat** und schlage 1–2 Ersatz-Accounts vor. Nicht selbst austauschen; Pamina entscheidet.
 
@@ -59,8 +65,15 @@ Pro Account der Liste (im Browser-Fenster der App):
 - **Bester Post der Woche** = höchstes Verhältnis Aufrufe ÷ Follower (bei Karussells: sichtbare Likes/Kommentare, als solche markiert). Davon festhalten: Link, Datum, Text-Hook **1:1** (erste sichtbare Einblendung und erster Caption-Satz, Zeichen für Zeichen, Zeilenumbruch als ` / `, Unleserliches als `[unleserlich]`; das Browser-Fenster ist klein, die Einblendung liegt oft unten: nach dem Laden ca. 3 Ticks scrollen; was verdeckt bleibt, als `[Rest verdeckt]`), Video-Anfang (was in den ersten 1–3 Sekunden zu sehen ist; nichts über Ton oder spätere Einblendungen, die du nicht siehst/hörst), Thema, Serie ja/nein, wie verkauft wird (Keyword, Link, Rabattcode, gar nicht).
 - Jede Messung sofort als Zeile in `verlauf.jsonl` schreiben (`datum, handle, feld, follower, posts, bester_link, verhaeltnis, hook, format`), damit nichts verloren geht.
 
-### 2. Neue Accounts entdecken (3–5 pro Lauf)
-Suche über die Felder hinweg nach Accounts, die **nicht** auf der Liste stehen und auffallen: schnell gewachsen, neues Format, gleiche Region, gleiche Idee wie Pamina. Pro Fund: Handle, Follower, ein Satz, was neu ist, Empfehlung „aufnehmen / beobachten / ignorieren“. Nimm sie **nicht selbst** auf die Liste; Pamina entscheidet. Accounts unter 1'000 Followern nur, wenn sie inhaltlich sehr nah an Pamina sind (dann markieren).
+### 2. Neue Accounts entdecken (5–8 pro Lauf, ca. 30 Seitenaufrufe)
+Suche nach Accounts, die **nicht** auf der Liste stehen und auffallen: schnell gewachsen, neues Format, gleiche Region, gleiche Idee wie Pamina, gleiche Zielgruppe. Damit der Radar nicht in derselben Blase bleibt, pro Lauf **drei Suchrichtungen** mit wechselnden Suchworten:
+- **(a) Thema des Monats / Saison:** Suchworte zum aktuellen Monat (z. B. Januar: Neujahr, Vorsätze, schlechtes Gewissen, Teilzeit; Frühling: Ostern ohne Kaufen, erste warme Tage draussen).
+- **(b) Wo die Zielgruppe kommentiert oder kauft:** Accounts für Mamas mit Angeboten (Coaching, Kurse, Produkte) und aktiven Kommentaren. Bei 2–3 ihrer Posts zählen, wie viele der sichtbaren Kommentare **Kaufinteresse** zeigen (Frage nach Link, Preis, Keyword-Kommentar), z. B. „7 von 40 sichtbaren Kommentaren“. **Nur zählen:** keine Profile von Kommentatorinnen öffnen, keine Namen oder Handles von Kommentatorinnen notieren (Privatsphäre).
+- **(c) International** (englisch, z. B. „outdoor family“, „forest school activities“, „slow motherhood“, „mom side hustle honest“): Formate, die im deutschsprachigen Raum noch nicht angekommen sind. Im Bericht als **„international“** markieren; sie sind Ideengeber, keine Listen-Kandidaten.
+- **Wege:** „Ähnliche Accounts“ auf Profilen, Account-Suche, **Hashtag-Seiten** (erlaubt, zeigen aber oft nur Anzeigenamen), Paminas „Gefolgt“-Liste.
+- **Suchworte protokollieren** in `data/private/nischen-radar/suchworte.md` (Datum, Richtung a/b/c, Suchwort, Ergebnis kurz). **Nie dieselben Suchworte in zwei Läufen hintereinander**; vor dem Lauf die Datei lesen. Fehlt sie, anlegen.
+
+Pro Fund: Handle, Follower, ein Satz, was neu ist, Empfehlung „aufnehmen / beobachten / ignorieren“. Nimm sie **nicht selbst** auf die Liste; Pamina entscheidet. Accounts unter 1'000 Followern nur, wenn sie inhaltlich sehr nah an Pamina sind (dann markieren).
 
 ### 3. Trends erkennen
 Nur zählen, was du gesehen hast, nichts hochrechnen:
@@ -74,6 +87,7 @@ Nur zählen, was du gesehen hast, nichts hochrechnen:
 Eine kleine Matrix: Themen/Formate aus Paminas Säulen × wer sie in der Liste bedient. Eine Lücke ist, was Pamina **mit echtem Material** liefern kann und was niemand (oder nur Grosse ohne Nähe) macht. Höchstens 3 Lücken, je mit Beleg („geprüft: 22 Accounts, keiner zeigt …“). Wenn es keine echte Lücke gibt, sag das.
 
 ### 5. Ideen für Pamina (genau 5)
+- **Nach Zielbeitrag sortiert** (hoch zuerst), je mit „Beitrag zum Ziel: …“. **Mindestens 2 Ideen sind direkt verkaufsnah**: Brücke zu „Mein Weg“ bzw. zum kostenlosen Info-Video, ehrlich, ohne Einkommens- oder Zeitversprechen, Kursname und Ersteller nie.
 - Je Idee: Säule, Hook-Entwurf in eigenen Worten (Szene zuerst, höchstens ca. 10 Wörter), was gefilmt werden muss (echtes Material, Kinder nur von hinten), warum jetzt (welcher Trend/welche Lücke), passendes Format.
 - Fremde Hooks werden **nie wörtlich oder fast wörtlich** übernommen; sie stehen nur im Beobachtungsteil als Beleg.
 - **Hook-Bank:** `data/hook-bank.md` und `scripts/hooks.py` gehören zu **@zeit.reichtum** (Felder Stil, Fokus A–D/S, Trigger). Nur für Läufe mit Account `@zeit.reichtum` einen Befehl vorbereiten (`python3 scripts/hooks.py add …`), **nicht ausführen**; Pamina entscheidet. Für **pamina.best** stehen Ideen und Hook-Entwürfe **nur im Bericht**, bis es eine eigene Hook-Bank gibt.
@@ -87,6 +101,8 @@ Schreibe den Bericht nach `output/nischen-radar-<YYYY-MM-DD>.md` (Deutsch, Schwe
 ```
 # Nischen-Radar <Datum> · <Account> · Lauf <n>
 Geprüft: <x> von <y> Accounts der Liste, <z> neue gesucht. Vergleich mit <Datum letzter Lauf>.
+Seitenaufrufe: <m> Messung · <e> Entdeckung (Suchrichtungen a/b/c mit Suchworten).
+**Was bringt uns dem Ziel diese Woche am nächsten:** <ein Satz>
 
 ## Das Wichtigste in 5 Sätzen
 ## Bewegung in der Beobachtungsliste
@@ -94,6 +110,7 @@ Geprüft: <x> von <y> Accounts der Liste, <z> neue gesucht. Vergleich mit <Datum
 ## Beste Posts der Woche (Hooks 1:1)
 ## Neue Accounts
 | Account | Feld | Follower | Was neu ist | Empfehlung |
+(Richtung a/b/c je Fund angeben, internationale markieren; bei Richtung b die gezählten Kommentare mit Kaufinteresse.)
 ## Trends (gezählt)
 ## Saison der nächsten 4 Wochen
 ## Lücken

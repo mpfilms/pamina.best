@@ -53,7 +53,19 @@ for n, slug in EXPECTED.items():
         err(f"{p.name}: tools fehlen (Rechte bewusst beschränken)")
     if f"Agent {n}" not in body and f"Agent {n} " not in fm.get("description", ""):
         err(f"{p.name}: nennt sich nicht 'Agent {n}'")
-extra = [p.name for p in (ROOT / ".claude" / "agents").glob("*.md") if p.stem not in agent_names]
+def git_ignored(path):
+    """True, wenn git die Datei per .gitignore ausschliesst (lokale Agenten, nie im Repo)."""
+    import subprocess
+    try:
+        r = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=ROOT,
+                           capture_output=True, timeout=10)
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+extra = [p.name for p in (ROOT / ".claude" / "agents").glob("*.md")
+         if p.stem not in agent_names and not git_ignored(p)]
 if extra:
     err(f"Unerwartete Agenten-Dateien: {extra}")
 
