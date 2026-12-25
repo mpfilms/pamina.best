@@ -187,7 +187,7 @@ def block_items(slide, first, typ):
         if art == "h":
             items.append(("head", 0.078 if typ == "A" else 0.068, t, "center"))
         elif art == "k":  # Vorspann vor dem Doppelpunkt einer Überschrift: klein über der Aussage
-            items.append(("small", 0.042, t, "center"))
+            items.append(("small", 0.050, t, "center"))
         elif art == "pe":  # kurze Aussage nach dem Doppelpunkt: grösser und fett
             items.append(("head", 0.062 if first or typ == "A" else 0.050, t, "center" if first or typ == "A" else "left"))
         elif art == "ps":  # Erklärung nach dem Doppelpunkt: kleiner
