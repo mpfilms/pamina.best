@@ -379,7 +379,8 @@ TEXT_POS = {"pos": "mitte"}  # mitte | unten (Text unter Gesicht/Kind, z. B. Sto
 
 def layout_block(draw, fonts, art, text, scale, W, max_w):
     """→ (zeilen, zeilenhöhe, abstand_danach); zeile = [(wort, stil, font, breite)]."""
-    base = {"h": 0.074, "k": 0.052, "p": 0.046, "pb": 0.046, "q": 0.050, "src": 0.029}[art] * W * scale
+    base = {"h": 0.074, "k": 0.052, "p": 0.046, "pb": 0.046, "pl": 0.046, "pe": 0.056, "ps": 0.040, "q": 0.050,
+            "src": 0.029}[art] * W * scale
     box = art == "q" and FRAGE_BOX["an"]
     if box:
         base *= 1.12
@@ -415,6 +416,8 @@ def layout_block(draw, fonts, art, text, scale, W, max_w):
     else:
         words = runs(text)
         fmap = {k: fonts.get(v, base * (1.08 if k == "a" else 1)) for k, v in STYLE_FONT.items()}
+        if art in ("pe", "pl"):  # Doppelpunkt-Regel: Aussage bzw. Satz vor der Erklärung fett
+            fmap["n"] = fonts.get("bold", base)
         fmap["tail"] = fonts.get("text", base)
     space = draw.textlength(" ", font=fmap.get("n", next(iter(fmap.values()))))
     lines, cur, cur_w = [], [], 0
@@ -669,6 +672,36 @@ def split_bridge(slide, total):
     return out
 
 
+COLON_KURZ = 8  # Teil nach dem Doppelpunkt mit höchstens so vielen Wörtern = Aussage (grösser, fett), sonst Erklärung
+
+
+def split_colon(slide):
+    """Nach einem Doppelpunkt beginnt ein neuer Absatz in anderer Grösse (Pamina, 25.12.2026).
+    Überschrift „Vorspann: Aussage“ → Vorspann klein (Akzent), Aussage gross. Fliesstext: kurze Aussage nach dem
+    Doppelpunkt grösser und fett („pe“); längere Erklärung kleiner („ps“), der Satz davor dann fett („pl“).
+    Kein Schnitt bei Uhrzeiten (18:30), bei einem Doppelpunkt am Blockende (macht split_bridge), in Fragen,
+    vor Zitaten in Anführungszeichen und wenn Markierungen über die Grenze laufen."""
+    blocks = []
+    for art, text in slide["blocks"]:
+        m = re.search(r":(?:==|\*\*|_)?\s+(?=\S)", text) if art in ("p", "pb", "h") else None
+        if not m or m.end() >= len(text.rstrip()):
+            blocks.append((art, text))
+            continue
+        first, last = text[:m.end()].rstrip(), text[m.end():].strip()
+        if not (_balanced(first) and _balanced(last)) or last[:1] in "„“\"'" or not strip_marks(last).strip(" .!?"):
+            blocks.append((art, text))
+            continue
+        if art == "h":
+            blocks.extend([("k", first.replace("==", "").replace("**", "")), ("h", last)])
+        elif "Werbung" in first or len(strip_marks(last).replace("==", "").split()) > COLON_KURZ:
+            blocks.extend([("pl", first), ("ps", last)])
+        else:
+            blocks.extend([(art, first), ("pe", last)])
+    out = dict(slide)
+    out["blocks"] = blocks
+    return out
+
+
 def render_slides(images, slides, out_dir, size=(1080, 1350), design="glas"):
     """images: ein Pfad oder Liste; Slide n nutzt Bild ((n-1) mod Anzahl) – Abwechslung, gleicher Rahmen."""
     try:
@@ -678,7 +711,7 @@ def render_slides(images, slides, out_dir, size=(1080, 1350), design="glas"):
     images = [images] if isinstance(images, (str, Path)) else list(images)
     if design not in DESIGNS:
         raise SystemExit(f"Unbekanntes Slide-Design {design!r} ({', '.join(DESIGNS)})")
-    slides = [split_questions(split_bridge(sl, len(slides))) for sl in slides]
+    slides = [split_colon(split_questions(split_bridge(sl, len(slides)))) for sl in slides]
     bases = [cover(Image.open(p).convert("RGB"), size, Image, 0.7) for p in images]
     fonts = Fonts(ImageFont)
     out_dir.mkdir(parents=True, exist_ok=True)

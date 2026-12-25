@@ -72,7 +72,7 @@ def read_post(path):
     slot = (qa_check.field(s1, "Slot") or path.stem).strip()
     fmt = (qa_check.field(s1, "Format") or "").strip().lower()
     typ = (qa_check.field(s1, "Reel-Typ") or "").strip().upper()[:1]
-    slides = ri.parse_slides(clean)
+    slides = [ri.split_colon(s) for s in ri.parse_slides(clean)]  # nach Doppelpunkt neuer Absatz (25.12.2026)
     return {"slot": slot, "format": fmt, "typ": typ if typ in LEN else None, "slides": slides, "clean": clean}
 
 
@@ -186,6 +186,12 @@ def block_items(slide, first, typ):
             t = t.strip("„“”\"' ")
         if art == "h":
             items.append(("head", 0.078 if typ == "A" else 0.068, t, "center"))
+        elif art == "k":  # Vorspann vor dem Doppelpunkt einer Überschrift: klein über der Aussage
+            items.append(("small", 0.042, t, "center"))
+        elif art == "pe":  # kurze Aussage nach dem Doppelpunkt: grösser und fett
+            items.append(("head", 0.062 if first or typ == "A" else 0.050, t, "center" if first or typ == "A" else "left"))
+        elif art == "ps":  # Erklärung nach dem Doppelpunkt: kleiner
+            items.append(("text", 0.046 if first else 0.038, t, "center" if first or typ == "A" else "left"))
         elif art == "src":
             items.append(("small", 0.030, t, "center"))
         elif first or (quote and typ == "A"):  # Typ A: Zitat als Wendung so gross wie der Hook

@@ -126,6 +126,20 @@ class Render(unittest.TestCase):
         abk = {"nr": 3, "blocks": [("p", "Etwa z. B. Amazon oder LEGO und Lidl, mehr nicht und dann:")]}
         self.assertEqual(ri.split_bridge(abk, 8)["blocks"], abk["blocks"])
 
+    def test_colon_starts_new_paragraph(self):  # Pamina, 25.12.2026
+        kurz = ri.split_colon({"nr": 2, "blocks": [("p", "Mein Plan für 2027: ein ==Schritt== pro Woche.")]})["blocks"]
+        self.assertEqual(kurz, [("p", "Mein Plan für 2027:"), ("pe", "ein ==Schritt== pro Woche.")])
+        lang = ri.split_colon({"nr": 2, "blocks": [("p", "Ich arbeite ==zwischendurch==: als Beifahrerin im Auto, "
+                                                         "in der Mittagspause, abends, wenn alle schlafen.")]})["blocks"]
+        self.assertEqual([a for a, _ in lang], ["pl", "ps"])
+        hook = ri.split_colon({"nr": 1, "blocks": [("h", "Mein Weg: ehrlich, Woche für ==Woche==.")]})["blocks"]
+        self.assertEqual(hook, [("k", "Mein Weg:"), ("h", "ehrlich, Woche für ==Woche==.")])
+
+    def test_colon_kept_for_time_end_and_quote(self):
+        for t in ("Reel um 18:30 heute.", "Bis ich mich fragte:", "Sie sagt: „Ihr seid ja eh nur draussen.“"):
+            sl = {"nr": 2, "blocks": [("p", t)]}
+            self.assertEqual(ri.split_colon(sl)["blocks"], sl["blocks"])
+
     def test_glass_window_blur_is_minimal(self):
         self.assertLessEqual(ri.GLAS_BLUR, 5)  # früher 18: das Foto hinter dem Text soll erkennbar bleiben
 
