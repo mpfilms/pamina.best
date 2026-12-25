@@ -53,8 +53,14 @@ export function erstelleHandler(env: Env, holen: typeof fetch, imHintergrund: (p
     return v;
   };
 
+  // Neue Supabase-Schlüssel (JSON-Verzeichnis) zuerst, der alte Service-Role-Schlüssel ist abgekündigt.
+  const dbSchluessel = () => {
+    const neu = Object.values(JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}") as Record<string, string>)[0];
+    return neu || muss("SUPABASE_SERVICE_ROLE_KEY");
+  };
+
   async function db(pfad: string, init: RequestInit = {}) {
-    const key = muss("SUPABASE_SERVICE_ROLE_KEY");
+    const key = dbSchluessel();
     const kopf: Record<string, string> = { apikey: key, "Content-Type": "application/json", ...(init.headers as Record<string, string>) };
     if (key.startsWith("ey")) kopf.Authorization = `Bearer ${key}`;
     const r = await holen(`${muss("SUPABASE_URL")}/rest/v1/dm_antworten${pfad}`, { ...init, headers: kopf });

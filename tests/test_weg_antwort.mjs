@@ -7,7 +7,7 @@ import { NACHRICHT } from "../supabase/functions/weg-antwort/nachricht.ts";
 
 const IG = "111";
 const ENV = {
-  SUPABASE_URL: "https://db.test", SUPABASE_SERVICE_ROLE_KEY: "sb_secret_x", META_APP_SECRET: "geheim", META_SYSTEM_TOKEN: "sys",
+  SUPABASE_URL: "https://db.test", SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', META_APP_SECRET: "geheim", META_SYSTEM_TOKEN: "sys",
   WEBHOOK_PRUEFWORT: "pruef", IG_USER_ID: IG, FB_PAGE_ID: "222", WORKSHOP_LINK: "https://example.test/?a=1", WEG_AKTIV: "ja",
 };
 const kommentar = (text, id = "k1", von = "999") => ({ object: "instagram", entry: [{ id: IG, changes: [{ field: "comments", value: { id, text, from: { id: von } } }] }] });
@@ -104,4 +104,9 @@ test("Bestätigung der Adresse", async () => {
   const url = (w) => new Request(`https://f.test/?hub.mode=subscribe&hub.verify_token=${w}&hub.challenge=42`);
   assert.equal(await (await h(url("pruef"))).text(), "42");
   assert.equal((await h(url("falsch"))).status, 403);
+});
+test("Alter Service-Role-Schlüssel geht weiterhin", async () => {
+  const a = aufbau({ SUPABASE_SECRET_KEYS: undefined, SUPABASE_SERVICE_ROLE_KEY: "eyJalt" });
+  await a.sende(kommentar("WEG"));
+  assert.equal(a.zeilen[0].status, "gesendet");
 });
