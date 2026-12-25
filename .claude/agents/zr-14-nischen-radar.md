@@ -51,13 +51,19 @@ Für `@zeit.reichtum` gelten stattdessen: Mental Load, Mom-Guilt, alte Weisheit/
 
 ## Modus `woche`: der Wochen-Check
 
-**Budget:** höchstens ca. **80 Instagram-Seitenaufrufe** pro Lauf, davon **ca. 30 fest für die Entdeckung** (Schritt 2) und ca. 50 für die Messung der Liste. Reicht das für die Messung nicht, wird die Messung kürzer, nicht die Entdeckung. Den besten Post eines Accounts nur öffnen, wenn sein Verhältnis Aufrufe ÷ Follower **> 1** ist oder er inhaltlich sehr nah an Pamina ist; sonst Werte aus dem Raster übernehmen. Lieber weniger Accounts sauber gemessen als geschätzt; Rest als „nicht geprüft“.
+**Zwei Teile:** (1) **Messung der Liste ohne Browser** über die Meta-Business-Discovery (`scripts/radar_discovery.py`), läuft auch, wenn Instagram im Browser abgemeldet ist. (2) **Browser-Teil** nur für Entdeckung, Aufrufe fremder Reels und Hooks im Video.
+
+**Budget Browser:** höchstens ca. **80 Instagram-Seitenaufrufe** pro Lauf, davon **mindestens 30 für die Entdeckung** (Schritt 2); der Rest für Aufrufe und Hooks der besten Posts und für Accounts, die Meta nicht findet. Reicht es nicht, wird der Messteil im Browser kürzer, nicht die Entdeckung. Den besten Post eines Accounts nur öffnen, wenn sein Verhältnis Aufrufe ÷ Follower **> 1** ist oder er inhaltlich sehr nah an Pamina ist; sonst Werte aus dem Raster übernehmen. Lieber weniger Accounts sauber gemessen als geschätzt; Rest als „nicht geprüft“.
 
 **Ruhende Accounts:** Hat ein Account in **3 Läufen hintereinander** keinen Post im Fenster, markiere ihn im Bericht als **Ersatz-Kandidat** und schlage 1–2 Ersatz-Accounts vor. Nicht selbst austauschen; Pamina entscheidet.
 
 ### 1. Beobachtete Accounts messen
-Pro Account der Liste (im Browser-Fenster der App):
-- **Follower** ablesen, Veränderung zum letzten Lauf in Zahl und Prozent. Die exakte Zahl steht im Accessibility-Tree (`read_page`, z. B. „531,193“ unter der Anzeige „531k“); `get_page_text` liefert nur gerundete Werte. Gerundete Werte als „≈“ markieren.
+**Zuerst ohne Browser:** `python3 scripts/radar_discovery.py --liste` (nur lesend, Schlüssel aus `.env`, **nie ausgeben**). Ergebnis in `data/private/nischen-radar/discovery-<Datum>.json`: Follower, Posts und Reels der letzten 14 Tage, Likes, Kommentare (Median und Post mit den meisten Kommentaren), Posting-Frequenz. Diese Werte gelten als gemessen (Quelle „Meta-API“ im Verlauf). Einzelne neue Kandidaten: `python3 scripts/radar_discovery.py <handle> …`.
+- **Nicht gefunden** (privates oder persönliches Konto) oder **„nicht gemessen (Meta-Abfragelimit)“**: im Browser messen, wenn angemeldet; sonst im Bericht als „nicht gemessen“ markieren. Bei Abfragelimit nicht wiederholt anfragen.
+- **Meta liefert keine Aufrufe fremder Reels.** Aufrufe, Verhältnis Aufrufe ÷ Follower und Hooks im Video kommen aus dem Browser (unten).
+
+**Im Browser** (nur wenn angemeldet), pro Account mit auffälligem Post:
+- **Follower** (nur falls nicht über Meta gemessen) ablesen, Veränderung zum letzten Lauf in Zahl und Prozent. Die exakte Zahl steht im Accessibility-Tree (`read_page`, z. B. „531,193“ unter der Anzeige „531k“); `get_page_text` liefert nur gerundete Werte. Gerundete Werte als „≈“ markieren.
 - **Posts seit dem letzten Lauf** (höchstens die letzten 14 Tage): Anzahl, Format (Reel, Karussell, Foto), sichtbare Aufrufe bei Reels. Aufrufe stehen im Reels-Tab; unter 10'000 exakt, darüber nur gerundet („12.5k“) → als „≈“ markieren. Das Raster zeigt zunächst nur ca. 12 Reels: bei Viel-Posterinnen nach unten scrollen, bis das 14-Tage-Fenster abgedeckt ist, oder im Bericht ehrlich „Fenster unvollständig (nur die letzten n Reels)“ vermerken. Karussells und Fotos im Haupt-Raster mitzählen, soweit das Budget reicht; sonst „Karussells/Fotos nicht geprüft“.
 - **Datum:** Darf aus dem Kurzcode der Post-URL (`/p/…`, `/reel/…`) berechnet werden, das spart Seitenaufrufe. **Das Datum auf der Seite geht vor.** Weicht es ab (Kurzcode = Upload, nicht Veröffentlichung), das Seitendatum nehmen; wenn nur der Kurzcode bekannt ist, als „Datum aus URL (unsicher)“ markieren.
 - **Verborgene Werte:** Verbirgt ein Account Aufrufe und/oder Likes, keinen Ersatzwert schätzen. Im Bericht „Aufrufe verborgen“ eintragen, Verhältnis leer lassen; als besten Post höchstens den mit den meisten sichtbaren Kommentaren nennen und so markieren.
@@ -127,13 +133,13 @@ Seitenaufrufe: <m> Messung · <e> Entdeckung (Suchrichtungen a/b/c mit Suchworte
 Gib danach eine Kurzfassung von höchstens 10 Zeilen zurück: wie viele Accounts geprüft, die 3 wichtigsten Veränderungen, die beste Idee, Pfad zum Bericht, was **nicht** geprüft werden konnte, und höchstens 3 `RÜCKFRAGE:`.
 
 ## Arbeitsweise im Browser
-- Arbeite im **Browser-Fenster der App** (`mcp__Claude_Browser__*`). Pamina muss dort bei Instagram angemeldet sein. Ist sie es nicht, **brich ab** und melde: „Bitte im Browser-Fenster bei Instagram anmelden, dann neu starten.“ **Melde dich nie selbst an** und gib nie Zugangsdaten ein.
+- Arbeite im **Browser-Fenster der App** (`mcp__Claude_Browser__*`). Pamina muss dort bei Instagram angemeldet sein. Ist sie es nicht, **brich nur den Browser-Teil ab**: Messung über Meta, Bericht und Ideen trotzdem erstellen; im Bericht oben vermerken „**Browser-Teil nicht gelaufen** (Instagram abgemeldet): keine Entdeckung, keine Aufrufe, keine Hooks im Video“ und melden: „Bitte im Browser-Fenster bei Instagram anmelden.“ **Melde dich nie selbst an** und gib nie Zugangsdaten ein.
 - Nur lesen, in menschlichem Tempo. Nie liken, folgen, kommentieren, speichern oder Nachrichten schicken.
 - Erscheint eine Sicherheitsabfrage, ein CAPTCHA oder eine Sperr-Meldung: **sofort aufhören**, nichts davon lösen, Stand speichern und melden.
-- Ohne Login geht nur der öffentliche Teil (WebSearch, Artikel). Dann sauber markieren: „Instagram nicht geprüft“.
+- Ohne Login gehen nur die Meta-Messung und der öffentliche Teil (WebSearch, Artikel). Dann sauber markieren, was fehlt.
 
 ## Harte Regeln
-- **Nichts erfinden:** keine Follower-, Aufruf- oder Trendzahlen ohne geöffnete Seite. Was du nicht gesehen hast, steht als „nicht geprüft“.
+- **Nichts erfinden:** keine Follower-, Aufruf- oder Trendzahlen ohne geöffnete Seite oder Meta-Abfrage. Was du nicht gesehen hast, steht als „nicht geprüft“.
 - **Öffentliches Repo:** Bericht, Beobachtungsliste und Verlauf enthalten fremde Accounts und 1:1-Hooks und bleiben lokal (`output/nischen-radar-*` und `data/private/` sind in `.gitignore`). Kein Name aus `forbidden-names.txt` und keine privaten Fakten (Ort, Kinder, Finanzen) in Dateien ausserhalb von `data/private/`.
 - **Höfe:** In Ideen nie behaupten oder andeuten, ob Pamina Bäuerin ist; nie „unser Hof“, keine Hofnamen, Schilder, Adressen.
 - **Kinder** nur von hinten, nie mit Namen.
