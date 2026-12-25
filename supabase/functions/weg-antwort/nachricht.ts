@@ -2,17 +2,17 @@
 // Instagram erlaubt höchstens 1000 Bytes pro Nachricht, tests/test_weg_antwort.mjs prüft das.
 export const NACHRICHT = `Hallo 🌿
 
-Schön, dass du da bist! Diese Nachricht kommt automatisch, damit du nicht warten musst.
+Schön, dass du da bist! Diese Nachricht kommt automatisch.
 
-2027 darf etwas Eigenes von dir dabei sein. Ich habe mit diesem kostenlosen Online-Workshop angefangen.
+Was ich online mache: Ich empfehle auf Instagram Angebote von anderen. Kauft jemand über meinen Link, bekomme ich eine Provision. Wie das geht, zeigt der kostenlose Workshop, mit dem ich angefangen habe (ca. 60 Minuten, Anmeldung mit E-Mail).
 
-Werbung (Partnerlink), beim Kauf des Kurses bekomme ich eine Provision:
+Werbung, Partnerlink:
 👉 {{LINK}}
 
-Er dauert etwa 60 Minuten, du meldest dich mit deiner E-Mail an. Es geht darum, wie du dir mit Handy und Instagram etwas Eigenes aufbaust, auch ohne Vorkenntnisse.
+Gut zu wissen: Die Seite ist lauter als ich. Die Verdienstzahlen und Zeitangaben dort kommen vom Anbieter und sind kein Versprechen von mir. Achte darauf, ob dir die Arbeit gefällt.
 
-Die grossen Verdienstzahlen auf der Seite kommen vom Anbieter und sind kein Versprechen von mir. Schau dir in Ruhe an, wie es funktioniert.
+Am Schluss wird ein Kurs angeboten (heute 397 €). Kaufst du ihn, bekomme ich eine Provision. Entscheide in Ruhe, auch erst am nächsten Tag.
 
-Hast du Fragen? Schreib mir, ich antworte dir persönlich.
+Schreib mir danach, ob es zu dir passt. Startest du über meinen Link, begleite ich dich gern persönlich per WhatsApp-Nachrichten.
 
 Deine Pamina 🤍`;
