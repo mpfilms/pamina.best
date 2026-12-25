@@ -3,7 +3,6 @@ import { NACHRICHT } from "./nachricht.ts";
 
 const GRAPH = "https://graph.facebook.com/v25.0";
 const SPERRE_STUNDEN = 24; // dieselbe Person bekommt höchstens eine Nachricht in dieser Zeit
-const AUFBEWAHRUNG_TAGE = 90;
 
 export type Ereignis = { art: "kommentar" | "nachricht"; quelleId: string; personId: string };
 type Env = (name: string) => string | undefined;
@@ -115,8 +114,6 @@ export function erstelleHandler(env: Env, holen: typeof fetch, imHintergrund: (p
         console.error("Ereignis nicht verarbeitet:", err instanceof Error ? err.message : "unbekannt");
       }
     }
-    const alt = new Date(Date.now() - AUFBEWAHRUNG_TAGE * 86400_000).toISOString();
-    await db(`?erstellt=lt.${alt}`, { method: "DELETE" }).catch(() => {});
   }
 
   return async (req: Request): Promise<Response> => {

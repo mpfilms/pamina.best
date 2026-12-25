@@ -26,7 +26,6 @@ function aufbau(env = {}, metaFehler = false) {
         return json([zeilen.at(-1)], 201);
       }
       if (init.method === "PATCH") { Object.assign(zeilen[Number(u.searchParams.get("id").slice(3)) - 1], JSON.parse(init.body)); return new Response(null, { status: 204 }); }
-      if (init.method === "DELETE") return new Response(null, { status: 204 });
       const p = u.searchParams.get("person_id").slice(3);
       return json(zeilen.filter((z) => z.person_id === p && ["laeuft", "gesendet"].includes(z.status)));
     }
