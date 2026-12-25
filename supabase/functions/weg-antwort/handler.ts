@@ -46,6 +46,12 @@ export async function signaturGueltig(roh: string, kopf: string | null, geheimni
   return crypto.subtle.verify("HMAC", key, sig, enc.encode(roh));
 }
 
+/** Liest Secrets unabhängig von Gross-/Kleinschreibung (Meta_System_Token = META_SYSTEM_TOKEN), ohne Leerraum am Rand. */
+export function leseEnv(alle: Record<string, string>): Env {
+  const klein = new Map(Object.entries(alle).map(([k, v]) => [k.toLowerCase(), v.trim()]));
+  return (name) => klein.get(name.toLowerCase());
+}
+
 export function erstelleHandler(env: Env, holen: typeof fetch, imHintergrund: (p: Promise<unknown>) => void) {
   const muss = (n: string) => {
     const v = env(n);

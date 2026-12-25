@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { erstelleHandler, istStichwort, treffer } from "../supabase/functions/weg-antwort/handler.ts";
+import { erstelleHandler, leseEnv, istStichwort, treffer } from "../supabase/functions/weg-antwort/handler.ts";
 import { NACHRICHT } from "../supabase/functions/weg-antwort/nachricht.ts";
 
 const IG = "111";
@@ -109,4 +109,9 @@ test("Alter Service-Role-Schlüssel geht weiterhin", async () => {
   const a = aufbau({ SUPABASE_SECRET_KEYS: undefined, SUPABASE_SERVICE_ROLE_KEY: "eyJalt" });
   await a.sende(kommentar("WEG"));
   assert.equal(a.zeilen[0].status, "gesendet");
+});
+test("Secrets: Gross-/Kleinschreibung und Leerraum egal", () => {
+  const env = leseEnv({ Meta_System_Token: " abc\n" });
+  assert.equal(env("META_SYSTEM_TOKEN"), "abc");
+  assert.equal(env("FEHLT"), undefined);
 });
