@@ -1,0 +1,3 @@
+# Meta ruft den Empfänger ohne Supabase-Anmeldung auf; geschützt ist er durch Metas Signatur (siehe handler.ts).
+[functions.weg-antwort]
+verify_jwt = false
