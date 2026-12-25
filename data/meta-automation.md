@@ -1,7 +1,7 @@
 # DM-Automation über Meta (pamina.best)
 
-**Keyword „WEG“ (Pamina, 15.12.2026), eigener Weg über Meta statt Manychat (Pamina, 25.12.2026). Noch nicht aktiv.**
-Bis der Test mit einem fremden Konto geklappt hat, verwenden Posts und Storys keinen Keyword-CTA.
+**Keyword „WEG“ (Pamina, 15.12.2026), eigener Weg über Meta statt Manychat (Pamina, 25.12.2026). Für Kommentare eingerichtet.**
+Test mit fremdem Konto am 25.12.2026 geklappt: Posts dürfen „Kommentiere WEG“ verwenden. WEG als direkte Nachricht (auch als Story-Antwort) ist noch nicht getestet, darum dazu noch nicht aufrufen.
 
 Wer „WEG“ kommentiert oder als Nachricht schreibt (auch als Story-Antwort), bekommt genau **eine** Nachricht.
 Text: `supabase/functions/weg-antwort/nachricht.ts`. Der Workshop-Link steht nur im Secret, nie im Repo.
