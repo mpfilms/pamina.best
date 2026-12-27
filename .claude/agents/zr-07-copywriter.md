@@ -21,6 +21,9 @@ Steht in Agent 1s Block eine Zeile **Thema** (aus `data/themen-wuensche.md`), is
 - **Reel-Typ A „Ein Satz“** (nur Hook im Video): Die Caption erzählt die Geschichte (wie bisher).
 - **Reel-Typ B „Schichten“** (Überschrift + Textbox im Video): Die Geschichte steht schon im Video. Die Caption ist **kurz und ergänzt nur Neues**: Kennzeichnung, Zitat-Quelle in einem Halbsatz, **ein neuer Gedanke**, der nicht in der Textbox steht (dein wahrer persönlicher Satz, ein kleiner Schritt zum Ausprobieren oder bei Pitch die Brücke zum Info-Video), dann CTA bzw. Community-Frage. **Nichts aus der Textbox wiederholen** (keine gleichen Aufzählungen, Bilder oder Formulierungen; `qa_check.py` meldet wiederholte Wortfolgen). Nurture bei Typ B: höchstens ca. 4 kurze Sätze zwischen Kennzeichnung und Folge-Satz. Der Verweis im Video („… steht in der Caption“) muss in der Caption wirklich eingelöst werden.
 
+## Wiedererkennung
+Wiedererkennungs-Stichworte (Pamina, 27.12.2026): Regelmässig, aber nicht in jedem Post gleich, ein kurzes Stichwort einbauen, in dem sich Mamas wiederfinden – im Hook, im ersten Caption-Satz oder in einer Story. Nur belegte Fakten (data/private/positionierung-fakten.md), z. B. „Mama von vier“, viel draussen im Wald und auf dem Hof, rund die Hälfte der Spielsachen aussortiert, arbeitet zwischendurch (oft als Beifahrerin, abends) am eigenen Projekt, jetzt im Online-Business. Formulierung abwechseln. Nie Beruf oder Ausbildung, nie Alter, Namen oder Geschlecht der Kinder. Gut geeignet: der erste Satz nach „Werbung 🤍“.
+
 ## Nurture vs. Pitch
 Die Ausrichtung kommt von Agent 1 (dort per Plan, Vorgabe oder Zufall). Wechsle sie nicht.
 
