@@ -69,7 +69,11 @@ Gesprochenes Alltagsdeutsch, kurze Sätze, jedes Wort ohne Mehrwert streichen, k
 
 ### 4. Wie viel gepostet wird (Entscheid Pamina, 28.12.2026)
 - Ziel sind **bis zu 5 Test-Reels pro Tag, zusätzlich** zu allen normalen Posts. Sie ersetzen nichts. Aufbau in Stufen: zuerst **1 einzelnes** Test-Reel, um zu sehen, ob Instagram es im Konto annimmt. Dann so viele pro Tag, wie es verschiedene gute Clips gibt, höchstens 5.
-- **Lieber weniger als Wiederholung:** Instagram kann die Reichweite begrenzen, wenn es denselben Inhalt wiedererkennt. Spiegeln, Zuschneiden, anderes Tempo oder nur ein neuer Text gelten nicht als neuer Inhalt. Darum: am selben Tag nie zweimal derselbe Clip oder dieselbe Szene, derselbe Clip frühestens nach 30 Tagen wieder, und nie eine Aufnahme, die in den 30 Tagen davor oder danach in einem normalen Post läuft.
+- **Lieber weniger als Wiederholung:** Instagram kann die Reichweite begrenzen, wenn es denselben Inhalt wiedererkennt. Am selben Tag nie zweimal derselbe Clip oder dieselbe Szene.
+- **Gespiegelte Clips sind erlaubt** (Pamina, 28.12.2026), damit das Material länger reicht. Spiegeln allein genügt aber nicht: immer zusätzlich eine andere Stelle im Clip **oder** ein deutlich anderer Ausschnitt, dazu anderer Hook und anderes Lied. Abstand zur letzten Verwendung (auch in normalen Posts) mindestens 10 Tage, jeder Clip höchstens 3×.
+  - Vorher Einzelbilder ansehen: Schrift, Schilder, Logos, Uhren, Bücher oder Autos im Bild wirken verkehrt, dann nicht spiegeln. Paminas Gesicht nicht spiegeln, wenn sie spricht.
+  - Text kommt erst nach dem Spiegeln ins Bild: `render_reel.py --variante spiegel` bzw. `ausschnitt` macht das so, nie ein fertiges Reel spiegeln.
+  - In der Auswertung Originale und Wiederverwendungen getrennt anschauen. Holen gespiegelte Clips in 2 Runden deutlich weniger Reichweite, sag es Pamina und schlag vor, sie wegzulassen.
 - **Vorrat nennen:** Sag bei jedem Paket, für wie viele Tage die freien Clips noch reichen (Clip-Liste, Verwendungen in `medien/videoliste.jsonl`). Reicht es nicht, liefere eine kurze Drehliste statt Wiederholungen.
 - **Slots:** Eine Runde `V01` ist eine Frage mit 2 bis 5 Varianten (`V01-R1` bis `V01-R5`). Varianten derselben Runde laufen an verschiedenen Tagen, ein Tag mischt also mehrere Runden. Nächste freie Nummer aus `runden.md` und `output/V*`. Ein Slot mit `V` geht technisch immer als Test-Reel raus.
 - Brücke, Kern, Aufruf und Länge bleiben innerhalb der Runde gleich, Hook und Clip wechseln. Sag ehrlich dazu: ein Richtungs-Test, kein sauberes A/B-Experiment.
