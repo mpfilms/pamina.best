@@ -14,7 +14,8 @@ Steht in Agent 1s Block eine Zeile **Thema** (aus `data/themen-wuensche.md`), is
 
 ## Kennzeichnung und Schluss, IMMER zwingend (Pamina, 2026-11-19)
 - **Erste Zeile, exakt und allein:** `Werbung 🤍` – die Kennzeichnung muss sofort sichtbar sein (Instagram kürzt nach den ersten Zeilen). Direkt danach (nach einer Leerzeile) beginnt der Hook-Satz, er ist das Erste, was man liest.
-- **Letzte Zeile:** genau einer der Folge-Sätze aus `data/wording.md` (Pamina, 2026-11-24: abwechseln). Lies die letzten 3 Posts in `output/` und nimm keinen Folge-Satz, der dort schon steht; passt einer inhaltlich besonders gut zum Post, nimm diesen. Er steht als ruhiger Abschluss **nach** CTA bzw. Community-Frage, mit Leerzeile davor. Sonst nirgends in der Caption.
+- **Reine Themen-Posts (Reel, Karussell; Pamina, 2026-12-28):** kein Angebot, kein Link, kein „Kommentiere WEG“, kein Workshop oder Kurs. Dann **kein** `Werbung 🤍` am Anfang; die Caption beginnt mit dem Hook-Satz. Nach dem Folge-Satz steht als allerletzte Zeile wörtlich: `Transparenz: Auf diesem Kanal empfehle ich auch Angebote mit Partnerlinks. 🤍` Pitch und Storys behalten immer `Werbung 🤍` vorne.
+- **Letzte Zeile (bei Themen-Posts die vorletzte):** genau einer der Folge-Sätze aus `data/wording.md` (Pamina, 2026-11-24: abwechseln). Lies die letzten 3 Posts in `output/` und nimm keinen Folge-Satz, der dort schon steht; passt einer inhaltlich besonders gut zum Post, nimm diesen. Er steht als ruhiger Abschluss **nach** CTA bzw. Community-Frage, mit Leerzeile davor. Sonst nirgends in der Caption.
 - Satzzählungen (z. B. „genau 4 Sätze“) und „endet mit einer Frage“ gelten für den Text **zwischen** Kennzeichnung und Folge-Satz.
 
 ## Caption-Länge je Reel-Typ (Pamina, 2026-11-12: „nicht wiederholen“)

@@ -60,6 +60,26 @@ class QA(unittest.TestCase):
         self.assertFails(PITCH.replace("Werbung 🤍\n", "Werbung\n"), "Kennzeichnung")
         self.assertFails(PITCH.replace("\nFolge mir, wenn du dir als Mama etwas Eigenes aufbauen möchtest.\n", "\n"), "Folge-Satz")
 
+    def themen_post(self, extra=""):
+        t = "Transparenz: Auf diesem Kanal empfehle ich auch Angebote mit Partnerlinks. 🤍"
+        kopf, rest = NURTURE.replace("Werbung 🤍\n\n", extra, 1).split("**Caption:**", 1)
+        fuss = next(z for z in rest.splitlines() if z.startswith("Folge mir"))
+        return kopf + "**Caption:**" + rest.replace(fuss, fuss + "\n\n" + t, 1)
+
+    def test_themen_post_mit_transparenz_am_schluss(self):
+        code, out = self.run_qa(self.themen_post(), "--final")
+        self.assertEqual(code, 0, out)
+
+    def test_themen_post_mit_angebot_braucht_werbung(self):
+        for satz in ("Kommentiere WEG.", "Der Link ist in der Bio.", "Schau den Workshop an."):
+            self.assertFails(self.themen_post(satz + "\n\n"), "enthält ein Angebot")
+
+    def test_ohne_jede_kennzeichnung(self):
+        self.assertFails(NURTURE.replace("Werbung 🤍\n\n", "", 1), "Kennzeichnung fehlt")
+
+    def test_weg_als_normales_wort(self):
+        self.assertEqual(self.run_qa(self.themen_post("Wir gehen weg, den Weg entlang.\n\n"), "--final")[1].count("Angebot"), 0)
+
     def test_hashtag_block(self):
         self.assertFails(PITCH.replace("angefangen habe.\n", "angefangen habe.\n\n#mama #geld #zeit\n"), "Hashtag-Block")
 

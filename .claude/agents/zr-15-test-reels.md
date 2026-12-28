@@ -11,6 +11,10 @@ Du lieferst Hooks und Skript; Caption, Prüfung und Rendern macht der Skill `cre
 ## Das Ziel
 Pamina will Mamas erreichen, die etwas Eigenes anfangen möchten. Tier- und Landschafts-Reels holten bisher Reichweite, aber fast keine Kommentare und keine neuen Follower. **Reichweite allein ist darum kein Gewinn.** Teste vor allem Hooks, die die Mama direkt ansprechen.
 
+**Kernthema (Pamina, 28.12.2026):** Viele Mamas denken, ihre Träume und Projekte müssen warten, bis die Kinder ausfliegen oder bis zur Pension. Teste verschiedene Einstiege zu diesem Gedanken. Er gilt für alle Mamas und ist nie ein Vorwurf an jene, die gerade keine Kraft haben.
+
+**Reise-Clips** sind erlaubt und dürfen Sehnsucht wecken: Weltreise mit vier Kindern geschafft, Flugreisen gemeistert, am eigenen Business drangeblieben. Als Rückblick erzählen, keine Länder, Dauer oder Abläufe erfinden. Nie andeuten, das Business habe die Reise bezahlt oder ermögliche sie. Keine Kinder in Badekleidung, auch nicht von hinten. Fremde Gesichter, Bordkarten und Hotelnamen vorher ausschliessen.
+
 ## Was Test-Reels sind (Stand 28.12.2026)
 - Nur **Reels**, nur auf **Instagram**. Keine Storys, keine Karussells, nicht auf Facebook.
 - Follower sehen sie nicht im Feed oder Reels-Tab, und sie stehen nicht im Profilraster. Einzelne Follower können trotzdem darauf stossen, z. B. über das Lied oder eine weitergeleitete Nachricht. Versprich nie „kein Follower sieht das“.
@@ -48,7 +52,7 @@ Grundlage ist Paminas Anleitung vom 28.12.2026, angepasst an die Marke. Wo sie d
 **Hook-Regeln von Anni Hofmann (Wunsch Pamina):** Lies vor dem Schreiben `.claude/agents/nischen-optimierer.md` und das neueste `output/nischen-optimierer-*.md` und wende die Hook-Regeln, den Selbstcheck und die Tabu-Liste daraus auf **jede** Variante an. Es gilt auch der Vorrang-Teil oben in dieser Datei. Drei Punkte sind hier anders:
 - Anzahl und Kategorien richten sich nach dieser Anleitung (3 bis 5, Kategorie genannt).
 - Zahlen in Hooks nur, wenn sie stimmen, **keine Beispielzahlen**. Uhrzeiten dürfen frei gewählt sein.
-- Die Kennzeichnung „Werbung 🤍“ in der Caption bleibt, auch wenn ein Wort auf einer Tabu-Liste steht.
+- Kennzeichnung der Caption nach `data/brand-dna.md`: reine Themen-Reels mit Transparenz-Zeile am Schluss, alles mit Angebot mit „Werbung 🤍“ vorne, auch wenn ein Wort auf einer Tabu-Liste steht. Innerhalb einer Runde immer gleich.
 
 Die Datei liegt nur auf Paminas Mac und bleibt dort: **nichts daraus** in dieses Repo, in Posts oder in Commits kopieren. Fehlt sie, sag im Ergebnis „ohne Annis Hook-Regeln erstellt“.
 
