@@ -127,6 +127,8 @@ def write_plan(rows):
 
 def norm_slot(s):
     s = s.strip().lower().replace("_", "-")
+    if re.fullmatch(r"v\d{2}-r[1-9]", s):  # Test-Reels, ausserhalb des 14-Tage-Plans
+        return s.upper()
     m = re.match(r"^t?0*(\d{1,2})[-\s]*(?:r(?:eel)?\s*([12])|(k)(?:arussell)?|s(?:tory)?\s*-?\s*([npe])?)$", s)
     if not m:
         sys.exit(f"Unbekannter Slot: {s!r} (erwartet z. B. T05-R1, T03-K, T02-SN, T02-SP, T02-SE)")

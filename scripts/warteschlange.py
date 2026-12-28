@@ -7,6 +7,9 @@
     python3 scripts/warteschlange.py cancel T04-R1                        # Eintrag stornieren (Dateien werden gelöscht)
     python3 scripts/warteschlange.py run                                  # fällige Einträge veröffentlichen (das macht GitHub alle 10 Minuten)
 
+Test-Reels (Slot Vxx-Rn, z. B. V01-R1) plant `add` automatisch als Instagram-Test-Reel ein (Ziel „ig-test“): nur Nicht-Follower,
+nicht im Profilraster, nie auf Facebook. `run` misst sie nach 72 Stunden (scripts/testreels.py).
+
 `add` lädt Bilder/Videos in den öffentlichen Supabase-Bucket (queue/<slot>/…) und legt eine Zeile in der Tabelle
 publish_queue an (sql/publish_queue.sql). `run` läuft in GitHub Actions (.github/workflows/publish.yml): holt fällige
 Zeilen, markiert sie atomar als „running“ (kein Doppelpost), veröffentlicht mit den Funktionen aus publish.py,
@@ -129,7 +132,16 @@ def prepare(slot, tmp):
     return "karussell", [publish.to_jpeg(p, tmp)[0] for p in imgs], None
 
 
+def ziele(slot, targets):
+    """Test-Reel-Slots (Vxx-Rn) gehen nur an „ig-test“. Ausnahme `--nur fb`: ein Gewinner darf danach auf Facebook.
+    Eigenes Ziel statt eines Zusatzes zu „ig“: Code, der „ig-test“ nicht kennt, postet dann gar nichts statt normal."""
+    if not publish.ist_testreel(slot) or targets == ["fb"]:
+        return targets
+    return ["ig-test"]
+
+
 def cmd_add(slot, at, targets, force=False):
+    targets = ziele(slot, targets)
     rest = Rest()
     off = rest.call("GET", TABLE, params={"slot": f"eq.{slot}", "status": "in.(pending,running,done)", "select": "id,status,publish_at"})
     if off and not force:
@@ -152,12 +164,15 @@ def cmd_add(slot, at, targets, force=False):
             curl = st.upload(cover, f"queue/{slot}")
             st.verify(curl)
         row = {"slot": slot, "kind": kind, "publish_at": when, "caption": caption, "urls": urls, "cover_url": curl,
-               "targets": targets, "paths": st.paths}
+               "targets": targets, "paths": st.paths,
+               # Der Lauf auf GitHub hat die Post-Datei nicht: KI-Kennzeichnung hier festhalten
+               "result": {"ki": publish.ki_aus_post(slot)}}
         rest.call("POST", TABLE, row, prefer="return=minimal")
     except Exception:
         st.cleanup()
         raise
-    print(f"  {slot}: {kind}, {len(urls)} Datei(en) hochgeladen, geplant für {utc_to_zurich(when)} (Zürcher Zeit)")
+    print(f"  {slot}: {kind}, {len(urls)} Datei(en) hochgeladen, geplant für {utc_to_zurich(when)} (Zürcher Zeit)"
+          + (", als TEST-REEL (nur Nicht-Follower)" if "ig-test" in targets else ""))
     try:
         link_slide(slot, when)
     except Exception as e:  # der Eintrag steht schon; die Link-Slide ist nur Zusatz
@@ -209,12 +224,13 @@ def cmd_add_tag(datum, targets, force):
 
 
 def cmd_status():
-    rows = Rest().call("GET", TABLE, params={"select": "id,slot,kind,publish_at,status,attempts,error,result",
+    rows = Rest().call("GET", TABLE, params={"select": "id,slot,kind,publish_at,status,attempts,error,result,targets",
                                              "order": "publish_at.desc", "limit": "30"})
     if not rows:
         print("Warteschlange ist leer.")
     for r in reversed(rows):
-        extra = f"  FEHLER: {r['error'][:120]}" if r.get("error") else ""
+        extra = "  TEST-REEL" if "ig-test" in (r.get("targets") or []) else ""
+        extra += f"  FEHLER: {r['error'][:120]}" if r.get("error") else ""
         print(f"#{r['id']:<4} {utc_to_zurich(r['publish_at'])}  {r['slot']:<8} {r['kind']:<13} {r['status']:<9}{extra}")
 
 
@@ -241,7 +257,13 @@ def publish_row(row, token, res):
     das erste nicht verloren geht; schon erledigte Ziele werden übersprungen."""
     kind, urls, cap = row["kind"], row["urls"], row["caption"]
     ig, fb = ENV["IG_USER_ID"], ENV.get("FB_PAGE_ID")
-    publish.AI_LABEL = publish.ki_aus_post(row["slot"])  # KI-Kennzeichnung, aus nur bei „KI-Kennzeichnung: nein“ im Post
+    # KI-Kennzeichnung, aus nur bei „KI-Kennzeichnung: nein“ im Post (beim Einplanen festgehalten, siehe cmd_add)
+    publish.AI_LABEL = res["ki"] if isinstance(res.get("ki"), bool) else publish.ki_aus_post(row["slot"])
+    if "ig-test" in row["targets"] and "instagram" not in res:
+        if kind != "reel":
+            raise Fehler("Test-Reels gibt es nur für Reels")
+        res["instagram"] = publish.instagram_reel(ig, token, urls[0], row.get("cover_url"), cap, True, testreel=True)
+        res["veroeffentlicht_am"] = now_iso()
     if "ig" in row["targets"] and "instagram" not in res:
         if kind == "reel":
             res["instagram"] = publish.instagram_reel(ig, token, urls[0], row.get("cover_url"), cap, True)
@@ -313,6 +335,11 @@ def cmd_run(now=None):
                                        "updated_at": now_iso()}, params={"id": f"eq.{row['id']}"}, prefer="return=minimal")
             print(f"  {row['slot']}: FEHLER (Versuch {row['attempts']}/{MAX_VERSUCHE}): {msg}")
             problems += 1
+    try:
+        import testreels
+        testreels.messen_faellige(rest, ENV["META_SYSTEM_TOKEN"], now)
+    except Exception as e:  # Messen ist Zusatz und darf das Posten nie als Fehler melden
+        print(f"  Hinweis: Test-Reels nicht gemessen: {redact(e)[:200]}")
     return 1 if problems else 0
 
 

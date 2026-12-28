@@ -13,6 +13,8 @@ Facebook photo_stories), ohne Caption, im 9:16-Format, in der Reihenfolge der Sl
 Nimmt output/<slot>/slides/slide-*.png (sonst output/<slot>/bild-*.jpg) und die Caption aus
 output/<slot>.md (Abschnitt Agent 7). Bilder werden zu JPEG, bei Supabase Storage öffentlich
 abgelegt, von Meta abgeholt und danach wieder gelöscht.
+Test-Reels (Slot Vxx-R1 bis -R9, z. B. V01-R1): gehen immer als Instagram-Test-Reel raus (nur Nicht-Follower, nicht im
+Profilraster, nie auf Facebook). „Mit allen teilen“ tippt Pamina in der App.
 Nötig in .env: SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_BUCKET, IG_USER_ID, FB_PAGE_ID, META_SYSTEM_TOKEN.
 KI-Kennzeichnung: standardmässig an (is_ai_generated); aus mit --ohne-ki oder „KI-Kennzeichnung: nein“ im Post.
 Gibt nie einen Schlüssel oder Token aus. Nur Pillow und die Standardbibliothek.
@@ -39,6 +41,11 @@ MAX_BYTES = 8 * 1024 * 1024
 
 class Fehler(Exception):
     pass
+
+
+def ist_testreel(slot):
+    """Slots Vxx-Rn (V = Versuch) sind immer Test-Reels, nie normale Posts."""
+    return bool(re.fullmatch(r"V\d{2}-R[1-9]", slot))
 
 
 # KI-Kennzeichnung („KI-Info“ bei Instagram, Parameter is_ai_generated, seit 06/2026 in der Content Publishing API).
@@ -232,8 +239,14 @@ def wait_ready(cid, token, what, tries=40):
     raise Fehler(f"Instagram-Container ({what}) nach {tries * 3 // 60} Minuten nicht fertig")
 
 
-def instagram_reel(ig_id, token, video_url, cover_url, caption, publish):
-    params = dict(media_type="REELS", video_url=video_url, caption=caption, share_to_feed="true")
+def instagram_reel(ig_id, token, video_url, cover_url, caption, publish, testreel=False):
+    params = dict(media_type="REELS", video_url=video_url, caption=caption)
+    if testreel:
+        # MANUAL: nur Pamina gibt ein Test-Reel fürs Profil frei („Mit allen teilen“ in der App), nie Instagram von selbst.
+        # Lehnt Meta das ab (z. B. unter 200 Follower), bricht es ab; es wird nie ersatzweise normal gepostet.
+        params["trial_params"] = json.dumps({"graduation_strategy": "MANUAL"})
+    else:
+        params["share_to_feed"] = "true"
     if cover_url:
         params["cover_url"] = cover_url
     cid = ig_container(ig_id, token, **params)["id"]
@@ -425,6 +438,9 @@ def main():
     AI_LABEL = not a.ohne_ki and ki_aus_post(a.slot)
     if a.test and a.publish:
         sys.exit("Entweder --test oder --publish.")
+    testreel = ist_testreel(a.slot)
+    if testreel and (a.fb or a.files):
+        sys.exit("Test-Reels gibt es nur auf Instagram und nur als Reel (ohne --fb und --files).")
 
     caption = read_caption(a.slot)
     tmp = Path(tempfile.mkdtemp(prefix="zr-publish-"))
@@ -469,7 +485,7 @@ def main():
     if miss:
         raise Fehler(f".env: {', '.join(miss)} fehlt")
     if a.publish and not a.yes:
-        ziel = "Instagram pamina.best" + (" UND Facebook-Seite" if a.fb else "")
+        ziel = "Instagram pamina.best" + (" als TEST-REEL (nur Nicht-Follower)" if testreel else "") + (" UND Facebook-Seite" if a.fb else "")
         if input(f"\nJetzt wirklich auf {ziel} veröffentlichen? Tippe 'ja': ").strip().lower() != "ja":
             print("Abgebrochen, nichts veröffentlicht.")
             return
@@ -500,7 +516,7 @@ def main():
             print(f"  {len(urls)} Datei(en) hochgeladen, öffentlich abrufbar (JPEG geprüft)")
         print("2) Instagram" + (" (veröffentlichen)" if a.publish else " (nur Test, wird nicht veröffentlicht)"))
         if reel:
-            log["instagram"] = instagram_reel(ENV["IG_USER_ID"], token, vurl, curl, caption, a.publish)
+            log["instagram"] = instagram_reel(ENV["IG_USER_ID"], token, vurl, curl, caption, a.publish, testreel)
         elif sv:
             log["instagram"] = instagram_story_videos(ENV["IG_USER_ID"], token, urls, a.publish)
         elif story:
