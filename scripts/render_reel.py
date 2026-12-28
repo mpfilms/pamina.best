@@ -473,7 +473,7 @@ def main():
     slot = post["slot"]
     typ = a.typ or post["typ"] or plan.reel_typ(slot) or "A"
     day = plan_day(slot)
-    design = plan.slide_design(day) if day else "glas"
+    design = plan.slide_design(day)
 
     pick = None
     if a.video:
