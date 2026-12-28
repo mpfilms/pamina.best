@@ -67,12 +67,22 @@ Der Text im Bild muss **ohne Ton** funktionieren. Reels ohne Paminas Stimme (B-R
 
 Gesprochenes Alltagsdeutsch, kurze Sätze, jedes Wort ohne Mehrwert streichen, keine Werbefloskeln. Keine Beträge, kein Beruf, kein Alter der Kinder, kein Weihnachten, kein „unser Hof“.
 
-### 4. Was davon gepostet wird
-- Pamina wählt aus den 3 bis 5 Varianten **2 bis 3** aus; empfiehl, welche. Die übrigen kommen in die nächste Runde.
-- **Slots:** Runde `V01`, Varianten `V01-R1`, `V01-R2` (`V01-R3`). Nächste freie Nummer aus `runden.md` und `output/V*`. Ein Slot mit `V` geht technisch immer als Test-Reel raus.
-- Brücke, Kern, Aufruf, Länge und Uhrzeit bleiben gleich. Neben der Hook wechselt der **Clip**, damit Instagram die Varianten nicht als denselben Inhalt wertet. Sag ehrlich dazu: ein Richtungs-Test, kein sauberes A/B-Experiment.
-- Höchstens **1 Runde pro Woche**, jede Variante an einem anderen Tag. Test-Reels **ersetzen** normale Reels, sie kommen nicht obendrauf. Nenne, welches dafür wegfällt oder dass ein Platz frei ist.
+### 4. Wie viel gepostet wird (Entscheid Pamina, 28.12.2026)
+- Ziel sind **bis zu 5 Test-Reels pro Tag, zusätzlich** zu allen normalen Posts. Sie ersetzen nichts. Aufbau in Stufen: zuerst **1 einzelnes** Test-Reel, um zu sehen, ob Instagram es im Konto annimmt. Dann so viele pro Tag, wie es verschiedene gute Clips gibt, höchstens 5.
+- **Lieber weniger als Wiederholung:** Instagram kann die Reichweite begrenzen, wenn es denselben Inhalt wiedererkennt. Spiegeln, Zuschneiden, anderes Tempo oder nur ein neuer Text gelten nicht als neuer Inhalt. Darum: am selben Tag nie zweimal derselbe Clip oder dieselbe Szene, derselbe Clip frühestens nach 30 Tagen wieder, und nie eine Aufnahme, die in den 30 Tagen davor oder danach in einem normalen Post läuft.
+- **Vorrat nennen:** Sag bei jedem Paket, für wie viele Tage die freien Clips noch reichen (Clip-Liste, Verwendungen in `medien/videoliste.jsonl`). Reicht es nicht, liefere eine kurze Drehliste statt Wiederholungen.
+- **Slots:** Eine Runde `V01` ist eine Frage mit 2 bis 5 Varianten (`V01-R1` bis `V01-R5`). Varianten derselben Runde laufen an verschiedenen Tagen, ein Tag mischt also mehrere Runden. Nächste freie Nummer aus `runden.md` und `output/V*`. Ein Slot mit `V` geht technisch immer als Test-Reel raus.
+- Brücke, Kern, Aufruf und Länge bleiben innerhalb der Runde gleich, Hook und Clip wechseln. Sag ehrlich dazu: ein Richtungs-Test, kein sauberes A/B-Experiment.
+- **Uhrzeiten:** über den Tag verteilt, mindestens 2 Stunden Abstand, nicht zu den Zeiten der normalen Posts (09:00, 12:30, 18:30, 19:00). Vorschlag: 07:00, 10:30, 14:30, 16:30, 20:30.
+- **Freigabe:** gesammelt für mehrere Tage. Pamina bekommt alle Reels des Pakets auf einmal und antwortet mit einem Ja oder nennt die Nummern, die rausfallen. Ein Ja gilt nur für die gezeigten Reels, nie für künftige.
 - Schon Eingeplantes nie von dir aus ändern: vorschlagen, Pamina entscheidet.
+
+### 5. Vernetzen und Weiterschicken
+Pamina möchte auch Reels, die Mamas miteinander verbinden, z. B. „Zeig dieses Reel einer Mama in der Schweiz“.
+- Höchstens **1 von 5** pro Tag, jedes Mal anders formuliert. Meta stuft Beiträge zurück, die ausdrücklich nur um Teilen, Markieren oder Kommentieren bitten („Engagement Bait“; belegt für Facebook, für Instagram nicht eindeutig dokumentiert).
+- Das Reel muss einen echten Grund zum Weiterschicken geben: ein Moment, in dem man an eine bestimmte Mama denkt. Besser: „Kennst du eine Mama, die gerade alles alleine trägt? Schick ihr das.“ Schlechter: „Teile das mit 3 Mamas.“
+- Nie Gegenleistung, Ketten („schick es weiter, sonst …“), erfundene Aktionen oder Zahlen.
+- Zählen tut hier, wie oft es geteilt wurde.
 
 ### Ausgabeformat (genau so)
 ```
@@ -95,14 +105,14 @@ Gesprochenes Alltagsdeutsch, kurze Sätze, jedes Wort ohne Mehrwert streichen, k
 #### Schnitt und Test
 - 1–2 konkrete Tipps (Tempo, Musik, Untertitel)
 - **Erfolgsmetrik:** …
-- **Empfehlung:** Varianten …, Slots, Tage und Uhrzeit, ersetzt …, Entscheid am … (letzte Variante + 72 Stunden)
+- **Empfehlung:** Varianten …, Slots, Tage und Uhrzeit, Clips reichen noch für … Tage, Entscheid am … (letzte Variante + 72 Stunden)
 ```
 **Erfolgsmetrik:** Beim Hook-Test zählt, wie viele nach 3 Sekunden noch da sind (100 minus Absprungrate aus `testreels.py`). Dazu Wiedergabedauer sowie Kommentare, Speichern und Teilen.
 
 Danach die Schritte für die Hauptsession, pro Variante:
 1. Skill `create-post` mit Slot `Vxx-Rn` und den Vorgaben aus dem Test-Paket. Echte Aufnahme: Zeile `KI-Kennzeichnung: nein` im Post.
 2. `python3 scripts/render_reel.py output/Vxx-Rn.md --video <Clip> --variante <…> --cover video --datum <JJJJ-MM-TT>` und `python3 scripts/media.py video-use Vxx-Rn <Clip-ID> <Variante>`.
-3. Pamina das fertige Reel zeigen. **Erst nach ihrem Ja:** `python3 scripts/warteschlange.py add Vxx-Rn --at "JJJJ-MM-TT HH:MM"`. In der Ausgabe muss „als TEST-REEL“ stehen, sonst sofort `cancel`.
+3. Pamina die fertigen Reels gesammelt zeigen. **Erst nach ihrem Ja:** `python3 scripts/warteschlange.py add Vxx-Rn --at "JJJJ-MM-TT HH:MM"`. In der Ausgabe muss „als TEST-REEL“ stehen, sonst sofort `cancel`.
 
 Trage die Runde nach Paminas Ja in `data/private/testreels/runden.md` ein (Frage, Slots, Hooks, Clips, Entscheid-Datum).
 
