@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import musik  # noqa: E402
 import plan  # noqa: E402
 import publish  # noqa: E402
 import testreels as t  # noqa: E402
@@ -129,6 +130,14 @@ class VeroeffentlichenTest(MitFakes):
 
 
 class EinplanenTest(MitFakes):
+    def setUp(self):
+        super().setUp()
+        # eigene, leere Musikliste: nie die echte lesen oder verändern
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(setattr, musik, "LIST", musik.LIST)
+        musik.LIST = Path(tmp.name) / "musikliste.jsonl"
+
     def add(self, slot, targets):
         rest = FakeRest([])
         w.Rest = lambda: rest

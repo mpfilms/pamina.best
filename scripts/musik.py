@@ -325,7 +325,7 @@ def status():
           f"(Bedarf {round(REELS_PRO_MONAT * MUSIK_PAUSE_TAGE / 30)} Abschnitte, vorhanden {tot}).")
 
 
-def pick(slot, datum=None, stimmung=None, saeule=None, zeit=None):
+def pick(slot, datum=None, stimmung=None, saeule=None, zeit=None, laenge=SEG):
     day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
     recs = read_list()
     for r in recs:  # schon zugeteilt → gleicher Abschnitt (z. B. neu rendern)
@@ -341,19 +341,19 @@ def pick(slot, datum=None, stimmung=None, saeule=None, zeit=None):
     zeit = zeit or next((t for k, t in STANDARD_ZEIT if k in slot), "12:00")
     for nah in (lieder_im_umkreis(NACHBAR_TAGE), lieder_im_umkreis(0),
                 {lied(x[2]) for x in nachbarn(recs, slot, f"{day.isoformat()} {zeit}")}):
-        p = _pick(recs, day, nah, stimmung, saeule)
+        p = _pick(recs, day, nah, stimmung, saeule, laenge)
         if p:
             return p
     return None
 
 
-def _pick(recs, day, nah, stimmung, saeule):
+def _pick(recs, day, nah, stimmung, saeule, laenge=SEG):
     lied_n = {}
     for r in recs:
         lied_n[lied(r)] = lied_n.get(lied(r), 0) + len(r.get("verwendet", []))
     cands = []
     for r in recs:
-        if lied(r) in nah or not (ROOT / r["datei"]).exists():
+        if lied(r) in nah or r["dauer"] < laenge or not (ROOT / r["datei"]).exists():
             continue
         if stimmung and stimmung.lower() not in r.get("stimmung", "").lower():
             continue
