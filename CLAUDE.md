@@ -36,6 +36,8 @@ Dieses Repo automatisiert den Workflow für Paminas persönlichen Instagram-Acco
 - `python3 scripts/media.py monat-init [2026-12] | monat-status | add-video DATEI --ort … | video-pick SLOT | video-use SLOT ID VARIANTE` – Monats-Video-Pool
 - `python3 scripts/qa_check.py output/videos-<YYYY-MM>.md --month [--log]` – Monats-Video-Prompts prüfen
 - `python3 scripts/render_reel.py output/<SLOT>.md [--video PFAD] [--variante original|spiegel|ausschnitt] [--dry-run]` – fertiges Reel (`reel.mp4`) und Titelbild (`cover.jpg`), braucht ffmpeg und Pillow
+- `python3 scripts/render_karussell.py <SLOT> [--datum …] [--musik M14]` – Karussell mit Musik: Slide 1 wird ein 10-Sekunden-Video (Standard ab 29.12.2026), Facebook bekommt weiter Bilder
+- `python3 scripts/musik.py schneiden | verlauf | pruefen SLOT --datum … | gleich M15 M02` – Musik-Clips und Abwechslung (Prüfung läuft beim Einplanen automatisch)
 - `python3 scripts/testreels.py status | auswertung [V01] [--live]` – Test-Reels messen und vergleichen (einplanen: `warteschlange.py add V01-R1 --at "…"`)
 - `python3 scripts/roll.py pitch-nurture | caption-variant` – Zufall 50/50
 - `python3 scripts/render_images.py output/woche-<KW>.md --week [--only ID] [--redo] [--dry-run]` – Fotos der Woche erzeugen (Schlüssel `GEMINI_API_KEY` in `.env`)
