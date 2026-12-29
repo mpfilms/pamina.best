@@ -34,6 +34,9 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kennzeichnung  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = "https://graph.facebook.com/v25.0"
 MAX_BYTES = 8 * 1024 * 1024
@@ -140,8 +143,9 @@ def read_caption(slot):
     if not m:
         raise Fehler("Caption (Agent 7, '**Caption:**') nicht gefunden")
     cap = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
-    if not cap.startswith("Werbung 🤍"):
-        raise Fehler("Caption beginnt nicht mit der Kennzeichnung 'Werbung 🤍'")
+    kf = kennzeichnung.fehler(cap)
+    if kf:
+        raise Fehler(kf)
     if len(cap) > 2200:
         raise Fehler(f"Caption hat {len(cap)} Zeichen (Instagram-Maximum 2200)")
     return cap
