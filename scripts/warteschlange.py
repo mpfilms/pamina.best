@@ -154,6 +154,15 @@ def musik_pruefen(slot, at, musik_egal=False):
         print(f"  Hinweis Musik: {f}")
 
 
+def nach_datum_ansicht():
+    """Ansicht output/nach-datum/ nachführen, damit Pamina jeden Post mit Sendetermin findet. Nur Komfort, nie ein Abbruch."""
+    try:
+        import nach_datum
+        nach_datum.main()
+    except Exception as e:
+        print(f"  Hinweis: Ansicht output/nach-datum nicht nachgeführt: {redact(e)[:200]}")
+
+
 def cmd_add(slot, at, targets, force=False, musik_egal=False):
     targets = ziele(slot, targets)
     rest = Rest()
@@ -190,6 +199,7 @@ def cmd_add(slot, at, targets, force=False, musik_egal=False):
           + (", als TEST-REEL (nur Nicht-Follower)" if "ig-test" in targets else ""))
     import musik
     musik.termin(slot, *at.split())
+    nach_datum_ansicht()
     try:
         link_slide(slot, when)
     except Exception as e:  # der Eintrag steht schon; die Link-Slide ist nur Zusatz
@@ -262,6 +272,9 @@ def cmd_cancel(slot):
         st.paths = r.get("paths") or []
         st.cleanup()
     print(f"{slot} storniert, Dateien gelöscht.")
+    import musik
+    musik.termin_loeschen(slot)
+    nach_datum_ansicht()
 
 
 # ---------- Veröffentlichen ----------
