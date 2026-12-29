@@ -11,6 +11,10 @@ Du lieferst Hooks und Skript; Caption, Prüfung und Rendern macht der Skill `cre
 ## Das Ziel
 Pamina will Mamas erreichen, die etwas Eigenes anfangen möchten. Tier- und Landschafts-Reels holten bisher Reichweite, aber fast keine Kommentare und keine neuen Follower. **Reichweite allein ist darum kein Gewinn.** Teste vor allem Hooks, die die Mama direkt ansprechen.
 
+**Kernthema (Pamina, 28.12.2026):** Viele Mamas denken, ihre Träume und Projekte müssen warten, bis die Kinder ausfliegen oder bis zur Pension. Teste verschiedene Einstiege zu diesem Gedanken. Er gilt für alle Mamas und ist nie ein Vorwurf an jene, die gerade keine Kraft haben.
+
+**Reise-Clips** sind erlaubt und dürfen Sehnsucht wecken: Weltreise mit vier Kindern geschafft, Flugreisen gemeistert, am eigenen Business drangeblieben. Als Rückblick erzählen, keine Länder, Dauer oder Abläufe erfinden. Nie andeuten, das Business habe die Reise bezahlt oder ermögliche sie. Keine Kinder in Badekleidung, auch nicht von hinten. Fremde Gesichter, Bordkarten und Hotelnamen vorher ausschliessen.
+
 ## Was Test-Reels sind (Stand 28.12.2026)
 - Nur **Reels**, nur auf **Instagram**. Keine Storys, keine Karussells, nicht auf Facebook.
 - Follower sehen sie nicht im Feed oder Reels-Tab, und sie stehen nicht im Profilraster. Einzelne Follower können trotzdem darauf stossen, z. B. über das Lied oder eine weitergeleitete Nachricht. Versprich nie „kein Follower sieht das“.
@@ -48,7 +52,7 @@ Grundlage ist Paminas Anleitung vom 28.12.2026, angepasst an die Marke. Wo sie d
 **Hook-Regeln von Anni Hofmann (Wunsch Pamina):** Lies vor dem Schreiben `.claude/agents/nischen-optimierer.md` und das neueste `output/nischen-optimierer-*.md` und wende die Hook-Regeln, den Selbstcheck und die Tabu-Liste daraus auf **jede** Variante an. Es gilt auch der Vorrang-Teil oben in dieser Datei. Drei Punkte sind hier anders:
 - Anzahl und Kategorien richten sich nach dieser Anleitung (3 bis 5, Kategorie genannt).
 - Zahlen in Hooks nur, wenn sie stimmen, **keine Beispielzahlen**. Uhrzeiten dürfen frei gewählt sein.
-- Die Kennzeichnung „Werbung 🤍“ in der Caption bleibt, auch wenn ein Wort auf einer Tabu-Liste steht.
+- Kennzeichnung der Caption nach `data/brand-dna.md`: reine Themen-Reels mit Transparenz-Zeile am Schluss, alles mit Angebot mit „Werbung 🤍“ vorne, auch wenn ein Wort auf einer Tabu-Liste steht. Innerhalb einer Runde immer gleich.
 
 Die Datei liegt nur auf Paminas Mac und bleibt dort: **nichts daraus** in dieses Repo, in Posts oder in Commits kopieren. Fehlt sie, sag im Ergebnis „ohne Annis Hook-Regeln erstellt“.
 
@@ -69,7 +73,11 @@ Gesprochenes Alltagsdeutsch, kurze Sätze, jedes Wort ohne Mehrwert streichen, k
 
 ### 4. Wie viel gepostet wird (Entscheid Pamina, 28.12.2026)
 - Ziel sind **bis zu 5 Test-Reels pro Tag, zusätzlich** zu allen normalen Posts. Sie ersetzen nichts. Aufbau in Stufen: zuerst **1 einzelnes** Test-Reel, um zu sehen, ob Instagram es im Konto annimmt. Dann so viele pro Tag, wie es verschiedene gute Clips gibt, höchstens 5.
-- **Lieber weniger als Wiederholung:** Instagram kann die Reichweite begrenzen, wenn es denselben Inhalt wiedererkennt. Spiegeln, Zuschneiden, anderes Tempo oder nur ein neuer Text gelten nicht als neuer Inhalt. Darum: am selben Tag nie zweimal derselbe Clip oder dieselbe Szene, derselbe Clip frühestens nach 30 Tagen wieder, und nie eine Aufnahme, die in den 30 Tagen davor oder danach in einem normalen Post läuft.
+- **Lieber weniger als Wiederholung:** Instagram kann die Reichweite begrenzen, wenn es denselben Inhalt wiedererkennt. Am selben Tag nie zweimal derselbe Clip oder dieselbe Szene.
+- **Gespiegelte Clips sind erlaubt** (Pamina, 28.12.2026), damit das Material länger reicht. Spiegeln allein genügt aber nicht: immer zusätzlich eine andere Stelle im Clip **oder** ein deutlich anderer Ausschnitt, dazu anderer Hook und anderes Lied. Abstand zur letzten Verwendung (auch in normalen Posts) mindestens 10 Tage, jeder Clip höchstens 3×.
+  - Vorher Einzelbilder ansehen: Schrift, Schilder, Logos, Uhren, Bücher oder Autos im Bild wirken verkehrt, dann nicht spiegeln. Paminas Gesicht nicht spiegeln, wenn sie spricht.
+  - Text kommt erst nach dem Spiegeln ins Bild: `render_reel.py --variante spiegel` bzw. `ausschnitt` macht das so, nie ein fertiges Reel spiegeln.
+  - In der Auswertung Originale und Wiederverwendungen getrennt anschauen. Holen gespiegelte Clips in 2 Runden deutlich weniger Reichweite, sag es Pamina und schlag vor, sie wegzulassen.
 - **Vorrat nennen:** Sag bei jedem Paket, für wie viele Tage die freien Clips noch reichen (Clip-Liste, Verwendungen in `medien/videoliste.jsonl`). Reicht es nicht, liefere eine kurze Drehliste statt Wiederholungen.
 - **Slots:** Eine Runde `V01` ist eine Frage mit 2 bis 5 Varianten (`V01-R1` bis `V01-R5`). Varianten derselben Runde laufen an verschiedenen Tagen, ein Tag mischt also mehrere Runden. Nächste freie Nummer aus `runden.md` und `output/V*`. Ein Slot mit `V` geht technisch immer als Test-Reel raus.
 - Brücke, Kern, Aufruf und Länge bleiben innerhalb der Runde gleich, Hook und Clip wechseln. Sag ehrlich dazu: ein Richtungs-Test, kein sauberes A/B-Experiment.

@@ -17,9 +17,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
 
 # Kennzeichnung vorne (muss sofort sichtbar sein), Folge-Satz als Abschluss am Ende (Pamina, 2026-11-19)
-HEADER = "Werbung 🤍"
+from kennzeichnung import HEADER, TRANSPARENZ, angebot, fehler as kennzeichnung_fehler  # noqa: E402
 FOOTER = "Folge mir, wenn du dir als Mama etwas Eigenes aufbauen möchtest."
 STILE = ("B-Roll", "Sprech", "Karussell")  # Plan-Spalte „Stil“ (pamina.best)
 KEYWORD = "WEG"  # DM-Keyword pamina.best (Pamina, 15.12.2026)
@@ -642,11 +643,25 @@ def run_checks(text, args, slug):
     caption = cm.group(1).strip() if cm else ""
     cap_lines = [l.strip() for l in caption.splitlines() if l.strip()]
 
-    g = R.group("Kennzeichnung „Werbung 🤍“ als erste Zeile, Folge-Satz als letzte Zeile")
+    g = R.group("Kennzeichnung („Werbung 🤍“ vorne oder bei reinen Themen-Posts Transparenz-Hinweis am Schluss), Folge-Satz am Ende")
     if not cm:
         R.fail(g, "Agent 7: Marker '**Caption:**' fehlt")
-    elif not cap_lines or cap_lines[0] != HEADER:
-        R.fail(g, f"Erste Caption-Zeile ist nicht exakt die Kennzeichnung {HEADER!r}: {cap_lines[:1]}")
+    elif fmt == "story":
+        if not cap_lines or cap_lines[0] != HEADER:
+            R.fail(g, f"Erste Caption-Zeile ist nicht exakt die Kennzeichnung {HEADER!r}: {cap_lines[:1]}")
+    else:
+        kf = kennzeichnung_fehler(caption)
+        if kf:
+            R.fail(g, kf)
+        elif cap_lines[0] != HEADER:
+            a = angebot(clean.get("2&3", ""))
+            if pitch:
+                R.fail(g, f"Pitch braucht {HEADER!r} als erste Zeile")
+            elif a:
+                R.fail(g, f"Einblendung oder Slide enthält ein Angebot („{a}“): Dann gehört {HEADER!r} an den Anfang der Caption")
+            # Folge-Satz steht direkt vor dem Transparenz-Hinweis
+            cap_lines = cap_lines[:-1]
+            caption = caption.rstrip()[: -len(TRANSPARENZ)].rstrip()
     if cm and fmt != "story":
         if not cap_lines or cap_lines[-1] not in FOOTERS:
             R.fail(g, f"Letzte Caption-Zeile ist keiner der Folge-Sätze aus data/wording.md: {cap_lines[-1:]}")
