@@ -129,7 +129,10 @@ def prepare(slot, tmp):
             jp.append(j)
         return "story-bilder", jp, None
     imgs = publish.find_images(slot, None)
-    return "karussell", [publish.to_jpeg(p, tmp)[0] for p in imgs], None
+    jp = [publish.to_jpeg(p, tmp)[0] for p in imgs]
+    v = publish.karussell_video(slot, imgs[0]) if len(imgs) > 1 else None
+    # Slide 1 mit Musik: Instagram bekommt das Video, Facebook das Bild (cover_url) an derselben Stelle
+    return ("karussell", [v] + jp[1:], jp[0]) if v else ("karussell", jp, None)
 
 
 def ziele(slot, targets):
@@ -297,7 +300,8 @@ def publish_row(row, token, res):
         elif kind == "story-bilder":
             res["facebook"] = publish.facebook_stories(fb, token, urls, True)
         else:
-            res["facebook"] = publish.facebook(fb, token, urls, cap, True)
+            bilder = [row["cover_url"]] + urls[1:] if urls[0].endswith(".mp4") else urls
+            res["facebook"] = publish.facebook(fb, token, bilder, cap, True)
     return res
 
 
