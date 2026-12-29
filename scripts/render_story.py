@@ -45,21 +45,12 @@ def choose_music(slot, total, datum, wanted):
         return rec, min(musik.bester_abschnitt(rec, slot), max(0.0, rec["dauer"] - total))  # frischer Ausschnitt, nie im Einblenden
     post = ROOT / "output" / f"{slot}.md"
     saeule = musik.saeule_aus_post(post.read_text(encoding="utf-8")) if post.exists() else None
-    p = musik.pick(slot, datum, saeule=saeule)
+    p = musik.pick(slot, datum, saeule=saeule, laenge=total)
     if p:
         rec = next(r for r in recs if r["id"] == p["id"])
         start = min(p["start"], max(0.0, rec["dauer"] - total))
         if rec["dauer"] >= total:
             return rec, start
-    # Ausweichen: Stück mit genug Länge, nicht an Nachbartagen verwendet (pick() hat sie schon aussortiert → hier nur Länge)
-    import datetime
-    day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
-    for r in sorted(recs, key=lambda r: len(r.get("verwendet", []))):
-        if r["dauer"] < total or not (ROOT / r["datei"]).exists() or not musik.erlaubt(r, saeule):
-            continue
-        if any(abs((day - datetime.date.fromisoformat(u["datum"])).days) <= musik.NACHBAR_TAGE for u in r.get("verwendet", [])):
-            continue
-        return r, 0.0
     sys.exit("Kein Musikstück mit genug Länge frei (medien/musik/).")
 
 

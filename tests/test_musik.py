@@ -234,6 +234,10 @@ class Abwechslung(unittest.TestCase):
         self.assertIn("derselbe Ausschnitt", musik.pruefen("T20-R1", "2026-12-20", "18:30")[-1])
         self.assertEqual(musik.pruefen("T99-K", "2026-12-20"), [])  # Post ohne Musik
 
+    def test_story_braucht_langes_stueck(self):
+        recs = musik.read_list(); recs[2]["dauer"] = 90.0; musik.write_list(recs)
+        self.assertEqual(musik.pick("T01-SN", "2026-12-10", laenge=60)["id"], "M03")
+
     def test_festes_stueck_neuer_ausschnitt(self):
         musik.use("T01-R1", "M01", 0, "2026-12-01")
         rec = musik.read_list()[0]
