@@ -129,7 +129,10 @@ def prepare(slot, tmp):
             jp.append(j)
         return "story-bilder", jp, None
     imgs = publish.find_images(slot, None)
-    return "karussell", [publish.to_jpeg(p, tmp)[0] for p in imgs], None
+    jp = [publish.to_jpeg(p, tmp)[0] for p in imgs]
+    v = publish.karussell_video(slot, imgs[0]) if len(imgs) > 1 else None
+    # Slide 1 mit Musik: Instagram bekommt das Video, Facebook das Bild (cover_url) an derselben Stelle
+    return ("karussell", [v] + jp[1:], jp[0]) if v else ("karussell", jp, None)
 
 
 def ziele(slot, targets):
@@ -149,6 +152,15 @@ def musik_pruefen(slot, at, musik_egal=False):
                      "oder bewusst mit --musik-egal einplanen.")
     for f in fehler:
         print(f"  Hinweis Musik: {f}")
+
+
+def nach_datum_ansicht():
+    """Ansicht output/nach-datum/ nachführen, damit Pamina jeden Post mit Sendetermin findet. Nur Komfort, nie ein Abbruch."""
+    try:
+        import nach_datum
+        nach_datum.main()
+    except Exception as e:
+        print(f"  Hinweis: Ansicht output/nach-datum nicht nachgeführt: {redact(e)[:200]}")
 
 
 def cmd_add(slot, at, targets, force=False, musik_egal=False):
@@ -187,6 +199,7 @@ def cmd_add(slot, at, targets, force=False, musik_egal=False):
           + (", als TEST-REEL (nur Nicht-Follower)" if "ig-test" in targets else ""))
     import musik
     musik.termin(slot, *at.split())
+    nach_datum_ansicht()
     try:
         link_slide(slot, when)
     except Exception as e:  # der Eintrag steht schon; die Link-Slide ist nur Zusatz
@@ -259,6 +272,9 @@ def cmd_cancel(slot):
         st.paths = r.get("paths") or []
         st.cleanup()
     print(f"{slot} storniert, Dateien gelöscht.")
+    import musik
+    musik.termin_loeschen(slot)
+    nach_datum_ansicht()
 
 
 # ---------- Veröffentlichen ----------
@@ -297,7 +313,8 @@ def publish_row(row, token, res):
         elif kind == "story-bilder":
             res["facebook"] = publish.facebook_stories(fb, token, urls, True)
         else:
-            res["facebook"] = publish.facebook(fb, token, urls, cap, True)
+            bilder = [row["cover_url"]] + urls[1:] if urls[0].endswith(".mp4") else urls
+            res["facebook"] = publish.facebook(fb, token, bilder, cap, True)
     return res
 
 

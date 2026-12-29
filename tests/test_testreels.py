@@ -137,6 +137,8 @@ class EinplanenTest(MitFakes):
         self.addCleanup(tmp.cleanup)
         self.addCleanup(setattr, musik, "LIST", musik.LIST)
         musik.LIST = Path(tmp.name) / "musikliste.jsonl"
+        self.addCleanup(setattr, w, "nach_datum_ansicht", w.nach_datum_ansicht)
+        w.nach_datum_ansicht = lambda: None
 
     def add(self, slot, targets):
         rest = FakeRest([])

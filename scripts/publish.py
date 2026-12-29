@@ -162,6 +162,19 @@ def find_images(slot, files):
     return imgs
 
 
+def karussell_video(slot, slide1):
+    """Slide 1 als Video mit Musik (render_karussell.py) oder None. Bricht ab, wenn es nicht zur aktuellen Slide passt."""
+    v = ROOT / "output" / slot / "karussell-1.mp4"
+    if not v.exists():
+        return None
+    if v.stat().st_mtime < Path(slide1).stat().st_mtime:
+        raise Fehler(f"{v.name} ist älter als {Path(slide1).name}: render_karussell.py {slot} neu ausführen")
+    secs, w, h, ton = video_daten(v)
+    if not 3 <= secs <= 60 or not ton or not 0.8 - 0.005 <= w / h <= 1.91:
+        raise Fehler(f"{v.name}: {w}x{h}, {secs:.1f} s, {'mit' if ton else 'ohne'} Ton passt nicht für ein Karussell")
+    return v
+
+
 def to_jpeg(path, outdir, check_aspect=True):
     try:
         from PIL import Image
@@ -271,10 +284,12 @@ def instagram(ig_id, token, urls, caption, publish):
             raise Fehler("Ein Karussell braucht 2 bis 10 Bilder")
         kids = []
         for i, u in enumerate(urls, 1):
-            kids.append(graph("POST", f"{ig_id}/media", token, image_url=u, is_carousel_item="true")["id"])
-            print(f"  Bild {i}/{len(urls)}: Container angelegt")
+            video = u.endswith(".mp4")  # Slide mit Musik (render_karussell.py)
+            media = {"media_type": "VIDEO", "video_url": u} if video else {"image_url": u}
+            kids.append(graph("POST", f"{ig_id}/media", token, is_carousel_item="true", **media)["id"])
+            print(f"  {'Video' if video else 'Bild'} {i}/{len(urls)}: Container angelegt")
         for i, k in enumerate(kids, 1):
-            wait_ready(k, token, f"Bild {i}")
+            wait_ready(k, token, f"Slide {i}", tries=100)
         cid = ig_container(ig_id, token, media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
     wait_ready(cid, token, "Beitrag")
     if not publish:
@@ -405,8 +420,8 @@ def facebook_stories(page_id, token, urls, publish=True):
 MAX_VIDEO = 45 * 1024 * 1024   # Supabase Free erlaubt 50 MB pro Datei
 
 
-def check_reel(path):
-    """Prüft reel.mp4 mit ffprobe: Länge 3-90 s, Hochformat, Grösse, Ton. Gibt (Sekunden, Breite, Höhe, Ton) zurück."""
+def video_daten(path):
+    """(Sekunden, Breite, Höhe, Ton) einer Videodatei, mit Grössenprüfung."""
     if not path.exists():
         raise Fehler(f"{path.relative_to(ROOT)} fehlt (erst render_reel.py ausführen)")
     if path.stat().st_size > MAX_VIDEO:
@@ -419,12 +434,17 @@ def check_reel(path):
     v = next((x for x in d.get("streams", []) if x.get("codec_type") == "video"), None)
     if not v:
         raise Fehler(f"{path.name}: kein Videostrom")
-    secs, w, h = float(d["format"]["duration"]), v["width"], v["height"]
+    return float(d["format"]["duration"]), v["width"], v["height"], any(x.get("codec_type") == "audio" for x in d["streams"])
+
+
+def check_reel(path):
+    """Prüft reel.mp4 mit ffprobe: Länge 3-90 s, Hochformat, Grösse, Ton. Gibt (Sekunden, Breite, Höhe, Ton) zurück."""
+    secs, w, h, ton = video_daten(path)
     if not 3 <= secs <= 90:
         raise Fehler(f"{path.name}: {secs:.1f} s (Reels: 3 bis 90 s)")
     if abs(w / h - 9 / 16) > 0.02:
         raise Fehler(f"{path.name}: {w}x{h} ist kein 9:16-Hochformat")
-    return secs, w, h, any(x.get("codec_type") == "audio" for x in d["streams"])
+    return secs, w, h, ton
 
 
 def main():
@@ -452,7 +472,7 @@ def main():
     story = bool(re.search(r"-S[NPEH]?$", a.slot))
     sv = sorted((ROOT / "output" / a.slot).glob("story-*.mp4"),
                 key=lambda p: int(re.search(r"(\d+)", p.stem).group(1))) if story and not a.files and not a.bilder else []
-    jpgs, video, cover = [], None, None
+    jpgs, video, cover, kvideo = [], None, None, None
     if sv:
         for v in sv:
             secs, w, h, ton = check_reel(v)
@@ -478,6 +498,9 @@ def main():
                 raise Fehler(f"{p.name}: {size[0]}x{size[1]} ist kein 9:16-Hochformat (Stories)")
             jpgs.append(j)
             print(f"  {p.name} → JPEG {size[0]}x{size[1]}, {nbytes // 1024} KB")
+        kvideo = None if story or a.files or len(images) < 2 else karussell_video(a.slot, images[0])
+        if kvideo:
+            print(f"  Slide 1 auf Instagram als Video mit Musik ({kvideo.name})")
     print(f"Caption ({len(caption)} Zeichen): {caption[:90].replace(chr(10), ' ')}…")
     print("KI-Kennzeichnung: " + ("an (Instagram zeigt „KI-Info“)" if AI_LABEL else "aus"))
     if not (a.test or a.publish):
@@ -498,7 +521,7 @@ def main():
     st = Storage()
     try:
         print("\n1) Upload zu Supabase")
-        urls, vurl, curl = [], None, None
+        urls, vurl, curl, ig_urls = [], None, None, None
         if sv:
             for v in sv:
                 u = st.upload(v, a.slot)
@@ -517,6 +540,10 @@ def main():
                 u = st.upload(j, a.slot)
                 st.verify(u)
                 urls.append(u)
+            if kvideo:
+                u = st.upload(kvideo, a.slot)
+                st.verify(u)
+                ig_urls = [u] + urls[1:]
             print(f"  {len(urls)} Datei(en) hochgeladen, öffentlich abrufbar (JPEG geprüft)")
         print("2) Instagram" + (" (veröffentlichen)" if a.publish else " (nur Test, wird nicht veröffentlicht)"))
         if reel:
@@ -526,7 +553,7 @@ def main():
         elif story:
             log["instagram"] = instagram_stories(ENV["IG_USER_ID"], token, urls, a.publish)
         else:
-            log["instagram"] = instagram(ENV["IG_USER_ID"], token, urls, caption, a.publish)
+            log["instagram"] = instagram(ENV["IG_USER_ID"], token, ig_urls or urls, caption, a.publish)
         print("  " + (f"Veröffentlicht: {log['instagram'].get('link')}" if a.publish
                       else "Meta hat Medien und Container akzeptiert. Test bestanden."))
         if a.fb:

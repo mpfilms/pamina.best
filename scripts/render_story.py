@@ -54,7 +54,8 @@ def choose_music(slot, total, datum, wanted):
     sys.exit("Kein Musikstück mit genug Länge frei (medien/musik/).")
 
 
-def cmd(slide, out, music, start, D, gain_db, first, last):
+def cmd(slide, out, music, start, D, gain_db, first, last, size=(W, H)):
+    w, h = size
     fades = []
     if first:
         fades.append("afade=t=in:st=0:d=0.6")
@@ -64,7 +65,7 @@ def cmd(slide, out, music, start, D, gain_db, first, last):
     return ["ffmpeg", "-y", "-v", "error",
             "-loop", "1", "-framerate", "30", "-t", f"{D}", "-i", str(slide),
             "-ss", f"{start:.3f}", "-t", f"{D}", "-i", str(music),
-            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p",
+            "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,format=yuv420p",
             "-af", af, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-r", "30",
             "-c:a", "aac", "-b:a", "160k", "-t", f"{D}", "-movflags", "+faststart", str(out)]
 

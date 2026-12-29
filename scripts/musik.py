@@ -268,6 +268,14 @@ def termin(slot, datum, zeit):
         write_list(recs)
 
 
+def termin_loeschen(slot):
+    """Storniert: Sendezeit wieder entfernen (Datum und Ausschnitt bleiben eingetragen)."""
+    recs = read_list()
+    treffer = [u for r in recs for u in r.get("verwendet", []) if u["slot"] == slot and u.pop("zeit", None)]
+    if treffer:
+        write_list(recs)
+
+
 def segments(rec):
     """Anfangszeiten der 10-Sekunden-Abschnitte: geschnittene Stellen (`schneiden`), sonst gleichmässiges Raster."""
     if rec.get("abschnitte"):
