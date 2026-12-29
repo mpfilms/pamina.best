@@ -29,5 +29,7 @@ Was nicht passt (Gesicht oder Profil sichtbar, Text im Bild), landet in `_aussor
 
 ## Musik (Soundstripe)
 - MP3/WAV in `medien/musik/` legen, dann `python3 scripts/musik.py scan` (benennt sie `M01_titel.mp3` und teilt sie in 10-Sekunden-Abschnitte).
+- `python3 scripts/musik.py schneiden` schneidet jedes Lied an passenden Stellen in 10-Sekunden-Clips (`medien/musik/clips/`, zum Reinhören); die Originale bleiben. Reels verwenden dieselben Stellen, längere Storys einen längeren Ausschnitt aus dem Original.
+- Abwechslung: zuerst nie verwendete Ausschnitte, dann wenig verwendete Lieder. `warteschlange.py add` lehnt ab, wenn der Post direkt davor oder danach dasselbe Lied hat oder der Ausschnitt in den letzten 30 Tagen lief (Ausnahme bewusst mit `--musik-egal`). `musik.py verlauf` zeigt, was wann lief, `musik.py gleich M15 M02` zählt zwei Fassungen als ein Lied.
 - `python3 scripts/musik.py status` zeigt, ob die Stücke für den Monat reichen. `render_reel.py` mischt die Musik automatisch leise unter den Originalton (`--musik aus` = ohne).
 - Nur Stücke mit gültiger Soundstripe-Lizenz. Proof of License im Soundstripe-Konto aufbewahren.

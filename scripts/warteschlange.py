@@ -140,13 +140,25 @@ def ziele(slot, targets):
     return ["ig-test"]
 
 
-def cmd_add(slot, at, targets, force=False):
+def musik_pruefen(slot, at, musik_egal=False):
+    """Abwechslung vor dem Einplanen: nie zweimal hintereinander dasselbe Lied, kein Ausschnitt doppelt in 30 Tagen."""
+    import musik
+    fehler = musik.pruefen(slot, *at.split())
+    if fehler and not musik_egal:
+        raise Fehler(f"{slot}: Musik zu ähnlich: " + "; ".join(fehler) + ". Neu rendern mit --musik Mxx (anderes Lied) "
+                     "oder bewusst mit --musik-egal einplanen.")
+    for f in fehler:
+        print(f"  Hinweis Musik: {f}")
+
+
+def cmd_add(slot, at, targets, force=False, musik_egal=False):
     targets = ziele(slot, targets)
     rest = Rest()
     off = rest.call("GET", TABLE, params={"slot": f"eq.{slot}", "status": "in.(pending,running,done)", "select": "id,status,publish_at"})
     if off and not force:
         raise Fehler(f"{slot} ist schon in der Warteschlange ({off[0]['status']}, {utc_to_zurich(off[0]['publish_at'])}). "
                      f"Mit `cancel {slot}` stornieren oder --force.")
+    musik_pruefen(slot, at, musik_egal)
     caption = publish.read_caption(slot)
     tmp = Path(tempfile.mkdtemp(prefix="zr-queue-"))
     kind, files, cover = prepare(slot, tmp)
@@ -173,6 +185,8 @@ def cmd_add(slot, at, targets, force=False):
         raise
     print(f"  {slot}: {kind}, {len(urls)} Datei(en) hochgeladen, geplant für {utc_to_zurich(when)} (Zürcher Zeit)"
           + (", als TEST-REEL (nur Nicht-Follower)" if "ig-test" in targets else ""))
+    import musik
+    musik.termin(slot, *at.split())
     try:
         link_slide(slot, when)
     except Exception as e:  # der Eintrag steht schon; die Link-Slide ist nur Zusatz
@@ -348,6 +362,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("add"); p.add_argument("slot"); p.add_argument("--at", required=True, help='"JJJJ-MM-TT HH:MM" Zürcher Zeit')
     p.add_argument("--nur", choices=["ig", "fb"], help="nur ein Ziel"); p.add_argument("--force", action="store_true")
+    p.add_argument("--musik-egal", action="store_true", help="trotz gleichem Lied oder Ausschnitt einplanen")
     p = sub.add_parser("add-tag"); p.add_argument("datum"); p.add_argument("--nur", choices=["ig", "fb"]); p.add_argument("--force", action="store_true")
     sub.add_parser("status")
     p = sub.add_parser("cancel"); p.add_argument("slot")
@@ -355,7 +370,7 @@ def main():
     a = ap.parse_args()
     tg = lambda: [a.nur] if getattr(a, "nur", None) else ["ig", "fb"]
     if a.cmd == "add":
-        cmd_add(a.slot, a.at, tg(), a.force)
+        cmd_add(a.slot, a.at, tg(), a.force, a.musik_egal)
     elif a.cmd == "add-tag":
         sys.exit(cmd_add_tag(a.datum, tg(), a.force))
     elif a.cmd == "status":

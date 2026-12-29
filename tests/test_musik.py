@@ -176,6 +176,78 @@ class SaeulenPick(unittest.TestCase):
         self.assertIsNone(musik.pick("T03-R1", "2026-12-19", saeule="Z"))  # M04-artig: nie automatisch
 
 
+@unittest.skipUnless(HAVE_FFMPEG, "ffmpeg fehlt")
+class Abwechslung(unittest.TestCase):
+    """Pamina, 29.12.2026: Clips schneiden und wirklich abwechseln."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self._old = (musik.ROOT, musik.DIR, musik.LIST)
+        musik.ROOT, musik.DIR, musik.LIST = t, t / "medien" / "musik", t / "medien" / "musikliste.jsonl"
+        musik.DIR.mkdir(parents=True)
+        for i in range(4):
+            tone(musik.DIR / f"Stueck {i}.mp3", 45, 300 + i * 50)
+        musik.scan()
+
+    def tearDown(self):
+        musik.ROOT, musik.DIR, musik.LIST = self._old
+        self.tmp.cleanup()
+
+    def test_schneiden(self):
+        n = len(list(musik.DIR.glob("*.mp3")))
+        musik.schneiden()
+        musik.schneiden()  # zweimal: keine doppelten Clips
+        clips = list((musik.DIR / "clips").glob("M01-*.m4a"))
+        rec = musik.read_list()[0]
+        self.assertEqual(len(clips), len(rec["abschnitte"]))
+        self.assertGreaterEqual(len(clips), 3)
+        self.assertTrue(all(b - a >= musik.SEG for a, b in zip(rec["abschnitte"], rec["abschnitte"][1:])))
+        self.assertAlmostEqual(musik.duration(clips[0]), 10, delta=0.2)
+        self.assertEqual(len(list(musik.DIR.glob("*.mp3"))), n)
+        musik.scan()
+        self.assertEqual(len(musik.read_list()), 4)  # Clips werden nicht als neue Lieder aufgenommen
+
+    def test_schnittstelle_auf_einsatz_nicht_in_stille(self):
+        k = [-60.0] * 30 + [-15.0] * 120 + [-60.0] * 40
+        self.assertEqual(musik.schnittstellen(k), [3.0])
+
+    def test_viele_posts_pro_tag(self):
+        letzte, gesehen = None, set()
+        for tag in range(2):
+            for i, zeit in enumerate(("10:30", "12:30", "14:30", "18:30", "20:30")):
+                d, slot = f"2026-12-{10 + tag}", f"V{tag}{i}-R1"
+                p = musik.pick(slot, d, zeit=zeit)
+                self.assertIsNotNone(p)
+                self.assertNotEqual(p["id"], letzte)
+                self.assertNotIn((p["id"], p["start"]), gesehen)
+                musik.use(slot, p["id"], p["start"], d); musik.termin(slot, d, zeit)
+                self.assertEqual(musik.pruefen(slot, d, zeit), [])
+                letzte = p["id"]; gesehen.add((p["id"], p["start"]))
+
+    def test_pruefen_und_gleiches_lied(self):
+        musik.use("V01-R1", "M01", 0, "2026-12-10"); musik.termin("V01-R1", "2026-12-10", "10:30")
+        musik.use("T10-R1", "M02", 0, "2026-12-10")
+        self.assertEqual(musik.pruefen("T10-R1", "2026-12-10", "18:30"), [])
+        recs = musik.read_list(); recs[1]["gleich_wie"] = "M01"; musik.write_list(recs)
+        self.assertIn("dasselbe Lied", musik.pruefen("T10-R1", "2026-12-10", "18:30")[0])
+        musik.use("T20-R1", "M01", 5, "2026-12-20")
+        self.assertIn("derselbe Ausschnitt", musik.pruefen("T20-R1", "2026-12-20", "18:30")[-1])
+        self.assertEqual(musik.pruefen("T99-K", "2026-12-20"), [])  # Post ohne Musik
+
+    def test_festes_stueck_neuer_ausschnitt(self):
+        musik.use("T01-R1", "M01", 0, "2026-12-01")
+        rec = musik.read_list()[0]
+        self.assertEqual(musik.bester_abschnitt(rec, "T02-R1"), 30)
+        self.assertEqual(musik.bester_abschnitt(rec, "T01-R1"), 0)
+
+    def test_warteschlange_lehnt_ab(self):
+        import warteschlange as w
+        musik.use("V01-R1", "M01", 0, "2026-12-10"); musik.use("V01-R2", "M01", 20, "2026-12-10")
+        with self.assertRaises(w.Fehler):
+            w.musik_pruefen("V01-R2", "2026-12-10 18:30")
+        w.musik_pruefen("V01-R2", "2026-12-10 18:30", musik_egal=True)
+
+
 if __name__ == "__main__":
     unittest.main()
 

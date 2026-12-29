@@ -7,12 +7,18 @@ jeder Abschnitt darf nach MUSIK_PAUSE_TAGE Tagen wieder verwendet werden, dassel
   musik.py status                        Stücke, Abschnitte, Reichweite in Monaten
   musik.py pick SLOT [--datum D] [--stimmung TEXT] [--saeule Z|W|S]   bedingte Stücke nur für ihre Säule
   musik.py use SLOT ID START [--datum D]
+  musik.py schneiden [ID …]              jedes Stück an passenden Stellen in 10-Sekunden-Clips schneiden (medien/musik/clips/)
+  musik.py pruefen SLOT --datum D [--zeit HH:MM]   Abwechslung prüfen (macht warteschlange.py add automatisch)
+  musik.py gleich ID ANDERE-ID           zwei Fassungen desselben Lieds als ein Lied zählen
+  musik.py verlauf                       welches Lied und welcher Ausschnitt wann in welchem Post lief
 
 Dateien liegen nur lokal (medien/ ist git-ignoriert). Lizenz: Nachweis (Proof of License) im Soundstripe-Konto.
 """
 import argparse
+import array
 import datetime
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -130,8 +136,142 @@ def erster_abschnitt(rec):
     return next((s for s in segs if not leiser_anfang(rec, s)), segs[0])
 
 
+def bester_abschnitt(rec, slot=None):
+    """Ausschnitt für ein fest gewähltes Stück (--musik Mxx): zuerst nie verwendete, möglichst weit weg von den bisherigen.
+    Ein schon zugeteilter Slot behält seinen Ausschnitt (neu rendern klingt gleich)."""
+    alle = rec.get("verwendet", [])
+    eigen = next((u["start"] for u in alle if u["slot"] == slot), None)
+    if eigen is not None:
+        return eigen
+    segs = [s for s in segments(rec) if not leiser_anfang(rec, s)
+            and not (regel(rec)["nur_anfang"] and s >= ANFANG_SEK)]
+    if not segs:
+        return erster_abschnitt(rec)
+    return min(segs, key=lambda s: (sum(1 for u in alle if abs(u["start"] - s) < SEG),
+                                    -min((abs(u["start"] - s) for u in alle), default=9999.0), s))
+
+
+# ---------- Clips an passenden Stellen ----------
+RASTER = 0.1        # Auflösung der Lautstärkekurve in Sekunden
+SUCH_SEK = 2.5      # so weit darf ein Clip-Anfang wandern, um auf einem Einsatz (Schlag, neuer Ton) zu liegen
+
+
+def kurve(path):
+    """Lautstärke (dBFS) in 0,1-Sekunden-Schritten."""
+    rate = 8000
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
+                         capture_output=True).stdout
+    a = array.array("h")
+    a.frombytes(raw[:len(raw) // 2 * 2])
+    if sys.byteorder == "big":
+        a.byteswap()
+    n = int(rate * RASTER)
+    return [20 * math.log10(max(math.sqrt(sum(x * x for x in a[i:i + n]) / n) / 32768, 1e-5))
+            for i in range(0, len(a) - n + 1, n)]
+
+
+def schnittstellen(k):
+    """Anfänge der 10-Sekunden-Clips, ohne Überschneidung: auf einem hörbaren Einsatz, sofort laut genug, ohne Ausblenden."""
+    if not k:
+        return []
+    db = lambda i, j: sum(k[i:j]) / max(1, j - i)
+    laut = sorted(k)[len(k) // 2]           # Median, unempfindlich gegen Pausen und Ausblenden
+    seg, such, sek = round(SEG / RASTER), round(SUCH_SEK / RASTER), round(1 / RASTER)
+    out, frei = [], 0
+    while frei + seg <= len(k):
+        moegl = [i for i in range(frei, min(frei + such, len(k) - seg) + 1)
+                 if db(i, i + sek) > laut - 8 and db(i + seg - 2 * sek, i + seg) > laut - 14]
+        if not moegl:
+            frei += such
+            continue
+        # stärkster Anstieg = Einsatz; ganz am Liedanfang zählt der Anfang selbst als Einsatz
+        i = max(moegl, key=lambda i: (round(k[i] - k[i - 1], 1) if i else 6.0, -i))
+        out.append(round(i * RASTER, 2))
+        frei = i + seg
+    return out
+
+
+def schneiden(ids=()):
+    """Schneidet jedes Stück in Clips (Originale bleiben) und merkt sich die Anfänge als „abschnitte“."""
+    recs = read_list()
+    for r in recs:
+        src = ROOT / r["datei"]
+        if (ids and r["id"] not in ids) or not src.exists():
+            continue
+        stellen = schnittstellen(kurve(src))
+        if not stellen:
+            print(f"{r['id']}: zu kurz oder zu leise für einen Clip von {SEG:.0f} s")
+            continue
+        r["abschnitte"] = stellen
+        ziel = DIR / "clips"
+        ziel.mkdir(parents=True, exist_ok=True)
+        for alt in ziel.glob(f"{r['id']}-*_ab-*.m4a"):   # nur eigene, neu erzeugbare Clips
+            alt.unlink()
+        for n, s in enumerate(stellen, 1):
+            name = f"{r['id']}-{n:02d}_ab-{int(s) // 60}m{int(s) % 60:02d}s.m4a"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(s), "-t", str(SEG), "-i", str(src), "-vn",
+                            "-af", f"afade=t=in:d=0.05,afade=t=out:st={SEG - 0.6}:d=0.6", "-c:a", "aac", "-b:a", "192k",
+                            str(ziel / name)], check=True)
+        print(f"{r['id']}: {len(stellen)} Clips · {r['titel']}")
+    write_list(recs)
+
+
+# ---------- Abwechslung ----------
+STANDARD_ZEIT = (("-SN", "09:00"), ("-K", "12:30"), ("-R", "18:30"), ("-S", "19:00"))
+
+
+def lied(rec):
+    """Kennung des Lieds; zwei Fassungen desselben Lieds (Feld „gleich_wie“) zählen als eines."""
+    return rec.get("gleich_wie") or rec["id"]
+
+
+def verlauf(recs):
+    """[(Zeitpunkt, Slot, Datensatz, Start)] aller Verwendungen, zeitlich sortiert. Ohne Uhrzeit gilt die übliche des Formats."""
+    out = []
+    for r in recs:
+        for u in r.get("verwendet", []):
+            z = u.get("zeit") or next((t for k, t in STANDARD_ZEIT if k in u["slot"]), "12:00")
+            out.append((f"{u['datum']} {z}", u["slot"], r, u["start"]))
+    return sorted(out, key=lambda x: (x[0], x[1]))
+
+
+def nachbarn(recs, slot, wann):
+    """Der Post direkt vorher und der direkt nachher (alle Formate zusammen, auch Test-Reels)."""
+    v = [x for x in verlauf(recs) if x[1] != slot]
+    return [x for x in (next((x for x in reversed(v) if x[0] <= wann), None), next((x for x in v if x[0] > wann), None)) if x]
+
+
+def pruefen(slot, datum, zeit="12:00"):
+    """Verstösse gegen die Abwechslungs-Regeln als Liste von Sätzen (leer = in Ordnung, auch wenn keine Musik eingetragen ist)."""
+    recs, wann = read_list(), f"{datum} {zeit}"
+    eigen = next(((r, u) for r in recs for u in r.get("verwendet", []) if u["slot"] == slot), None)
+    if not eigen:
+        return []
+    r, u = eigen
+    out = [f"{x[1]} ({x[0]}) direkt daneben hat dasselbe Lied {lied(r)}" for x in nachbarn(recs, slot, wann)
+           if lied(x[2]) == lied(r)]
+    tag = datetime.date.fromisoformat(datum)
+    for x in verlauf(recs):
+        if x[1] != slot and x[2]["id"] == r["id"] and abs(x[3] - u["start"]) < SEG \
+                and abs((tag - datetime.date.fromisoformat(x[0][:10])).days) < MUSIK_PAUSE_TAGE:
+            out.append(f"derselbe Ausschnitt von {r['id']} (ab {u['start']:.0f} s) läuft schon in {x[1]} ({x[0]})")
+    return out
+
+
+def termin(slot, datum, zeit):
+    """Trägt die wirkliche Sendezeit bei der Verwendung ein (nach dem Einplanen)."""
+    recs = read_list()
+    treffer = [u for r in recs for u in r.get("verwendet", []) if u["slot"] == slot]
+    for u in treffer:
+        u.update(datum=datum, zeit=zeit)
+    if treffer:
+        write_list(recs)
+
+
 def segments(rec):
-    """Anfangszeiten der vollständigen 10-Sekunden-Abschnitte eines Stücks."""
+    """Anfangszeiten der 10-Sekunden-Abschnitte: geschnittene Stellen (`schneiden`), sonst gleichmässiges Raster."""
+    if rec.get("abschnitte"):
+        return list(rec["abschnitte"])
     d, out, t = rec["dauer"], [], 0.0
     while t + SEG <= d + 0.01:
         out.append(round(t, 2))
@@ -185,7 +325,7 @@ def status():
           f"(Bedarf {round(REELS_PRO_MONAT * MUSIK_PAUSE_TAGE / 30)} Abschnitte, vorhanden {tot}).")
 
 
-def pick(slot, datum=None, stimmung=None, saeule=None):
+def pick(slot, datum=None, stimmung=None, saeule=None, zeit=None):
     day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
     recs = read_list()
     for r in recs:  # schon zugeteilt → gleicher Abschnitt (z. B. neu rendern)
@@ -193,11 +333,27 @@ def pick(slot, datum=None, stimmung=None, saeule=None):
             if u["slot"] == slot:
                 return {"id": r["id"], "datei": r["datei"], "start": u["start"], "laenge": SEG, "schon_verwendet": True,
                         "laut_db": r.get("laut_db", -18.0)}
-    nah = {r["id"] for r in recs for u in r.get("verwendet", [])
-           if abs((day - datetime.date.fromisoformat(u["datum"])).days) <= NACHBAR_TAGE}
+    # Erste Wahl: Lied nicht am selben und nicht an Nachbartagen. Bei vielen Posts pro Tag reichen die Lieder dafür nicht:
+    # dann nur nicht am selben Tag, zuletzt nur nicht direkt vor oder nach diesem Post.
+    def lieder_im_umkreis(tage):
+        return {lied(r) for r in recs for u in r.get("verwendet", [])
+                if abs((day - datetime.date.fromisoformat(u["datum"])).days) <= tage}
+    zeit = zeit or next((t for k, t in STANDARD_ZEIT if k in slot), "12:00")
+    for nah in (lieder_im_umkreis(NACHBAR_TAGE), lieder_im_umkreis(0),
+                {lied(x[2]) for x in nachbarn(recs, slot, f"{day.isoformat()} {zeit}")}):
+        p = _pick(recs, day, nah, stimmung, saeule)
+        if p:
+            return p
+    return None
+
+
+def _pick(recs, day, nah, stimmung, saeule):
+    lied_n = {}
+    for r in recs:
+        lied_n[lied(r)] = lied_n.get(lied(r), 0) + len(r.get("verwendet", []))
     cands = []
     for r in recs:
-        if r["id"] in nah or not (ROOT / r["datei"]).exists():
+        if lied(r) in nah or not (ROOT / r["datei"]).exists():
             continue
         if stimmung and stimmung.lower() not in r.get("stimmung", "").lower():
             continue
@@ -216,13 +372,13 @@ def pick(slot, datum=None, stimmung=None, saeule=None):
             alle = r.get("verwendet", [])
             lied_zuletzt = max((datetime.date.fromisoformat(u["datum"]) for u in alle), default=datetime.date.min)
             abstand = min((abs(u["start"] - s) for u in alle), default=9999.0)  # weit weg von früheren Ausschnitten
-            cands.append((len(alle) + (SELTEN_MALUS if rg["selten"] else 0), lied_zuletzt, len(us), -abstand, s, r))
+            cands.append((bool(us), lied_n[lied(r)] + (SELTEN_MALUS if rg["selten"] else 0), lied_zuletzt, -abstand, s, r))
     if not cands:
         return None
-    # Reihenfolge: wenig verwendetes Lied, am längsten nicht gehört, frischer Abschnitt, möglichst weit weg
+    # Reihenfolge: nie verwendeter Ausschnitt, wenig verwendetes Lied, am längsten nicht gehört, möglichst weit weg
     # von den bisherigen Startpunkten dieses Lieds (so klingt jede Verwendung anders)
     cands.sort(key=lambda c: c[:5])
-    n, last, k, _, s, r = cands[0]
+    *_, s, r = cands[0]
     return {"id": r["id"], "datei": r["datei"], "start": s, "laenge": SEG, "schon_verwendet": False,
             "laut_db": r.get("laut_db", -18.0)}
 
@@ -249,6 +405,11 @@ def main():
     p.add_argument("--saeule", choices=["Z", "W", "S"], help="Säule des Posts; bedingte Stücke nur für ihre Säule")
     p = sub.add_parser("use"); p.add_argument("slot"); p.add_argument("id"); p.add_argument("start", type=float)
     p.add_argument("--datum")
+    p.add_argument("--zeit")
+    p = sub.add_parser("schneiden"); p.add_argument("ids", nargs="*")
+    p = sub.add_parser("pruefen"); p.add_argument("slot"); p.add_argument("--datum", required=True); p.add_argument("--zeit", default="12:00")
+    p = sub.add_parser("gleich"); p.add_argument("id"); p.add_argument("wie")
+    sub.add_parser("verlauf")
     a = ap.parse_args()
     if not shutil.which("ffprobe"):
         sys.exit("ffprobe fehlt (brew install ffmpeg)")
@@ -261,8 +422,28 @@ def main():
         print(f"{r['id']}: {r['datei']}" if r else "schon bekannt")
     elif a.cmd == "pick":
         print(json.dumps(pick(a.slot, a.datum, a.stimmung, a.saeule), ensure_ascii=False, indent=2))
+    elif a.cmd == "schneiden":
+        schneiden(a.ids)
+    elif a.cmd == "pruefen":
+        fehler = pruefen(a.slot, a.datum, a.zeit)
+        print("\n".join(fehler) or f"{a.slot}: Musik abwechslungsreich")
+        sys.exit(1 if fehler else 0)
+    elif a.cmd == "gleich":
+        recs = read_list()
+        ziel = next((r for r in recs if r["id"] == a.wie), None)
+        rec = next((r for r in recs if r["id"] == a.id), None)
+        if not rec or not ziel or a.id == a.wie:
+            sys.exit("Unbekanntes Stück")
+        rec["gleich_wie"] = lied(ziel)
+        write_list(recs)
+        print(f"{a.id} zählt als {rec['gleich_wie']}")
+    elif a.cmd == "verlauf":
+        for wann, slot, r, start in verlauf(read_list()):
+            print(f"{wann} · {slot} · {r['id']} ab {start:.0f} s · {r['titel']}")
     else:
         use(a.slot, a.id, a.start, a.datum)
+        if a.zeit:
+            termin(a.slot, a.datum or datetime.date.today().isoformat(), a.zeit)
         print(f"{a.slot}: {a.id} ab {a.start:.0f} s eingetragen")
 
 
