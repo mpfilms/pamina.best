@@ -47,6 +47,7 @@ MUSIK_VOL = 1.0    # Faktor auf die Ziel-Lautstärke der Musik (musik.MUSIK_ZIEL
 ORIG_VOL = 0.85
 MARK = "\u0001"            # markiertes Wort (==Wort==): Bordeaux hinterlegt wie in den Slides (Pamina, 16.12.2026)
 RED = (123, 45, 58)          # #7B2D3A
+MARK_RUN_ALPHA = 210        # ca. 82 % Deckkraft für markierte Wortgruppen (Pamina, 29.12.2026)
 # Typ A: Text oben, nie über dem Kind (Pamina, 16.12.2026). Titelbild: Text im oberen Teil der Mitte (3:4-Profilraster).
 TYP_A_BEREICH = (0.11, 0.36)
 COVER_BEREICH = (0.15, 0.40)
@@ -126,11 +127,15 @@ def draw_laid(draw, laid, x0, max_w, y, color):
                 ws = ln.split(" ")
                 for i, w in enumerate(ws):
                     ww = draw.textlength(plain(w), font=f)
-                    if w.startswith(MARK) and isinstance(color, tuple) and len(color) == 3:
-                        nxt = i + 1 < len(ws) and ws[i + 1].startswith(MARK)
+                    if (w.startswith(MARK) and isinstance(color, tuple) and len(color) == 3
+                            and not (i and ws[i - 1].startswith(MARK))):
+                        j = i  # markierte Wortgruppe: eine Fläche, ab 2 Wörtern minim transparent (Pamina, 29.12.2026)
+                        while j + 1 < len(ws) and ws[j + 1].startswith(MARK):
+                            j += 1
+                        run_w = draw.textlength(" ".join(plain(v) for v in ws[i:j + 1]), font=f)
                         asc, desc = f.getmetrics()
-                        draw.rounded_rectangle((x - 8, y + asc * 0.14, x + ww + (sp if nxt else 0) + 8,
-                                                y + asc + desc * 0.55), 8, fill=RED)
+                        draw.rounded_rectangle((x - 8, y + asc * 0.14, x + run_w + 8, y + asc + desc * 0.55), 8,
+                                               fill=RED + ((MARK_RUN_ALPHA,) if j > i else (255,)))
                     draw.text((x, y), plain(w), font=f, fill=(255, 255, 255) if w.startswith(MARK) and color == CREAM else color)
                     x += ww + sp
             y += lh

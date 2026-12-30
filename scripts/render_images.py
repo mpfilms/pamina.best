@@ -373,7 +373,10 @@ STYLE_FONT = {"n": "text", "b": "bold", "m": "bold", "a": "accent"}
 # Frage als Sticker (Pamina, 16.12.2026): beim Design „foto“ steht die Frage an die Follower auf einer abgerundeten
 # Bordeaux-Box (#7B2D3A), Montserrat Bold Italic, etwas grösser, mit Abstand zum übrigen Text. render_slide setzt den Schalter.
 FRAGE_BOX = {"an": False}
-FRAGE_BOX_ALPHA = 224  # ca. 88 % Deckkraft (Pamina, 17.12.2026: Bordeaux-Fläche der Frage leicht transparent)
+FRAGE_BOX_ALPHA = 210  # ca. 82 % Deckkraft (Pamina, 17.12.2026: leicht transparent; 29.12.2026: war bei 88 % kaum sichtbar)
+# Pamina, 29.12.2026: Bordeaux-Fläche hinter mehreren Wörtern hintereinander (Frage-Box, markierte Wortgruppe) minim
+# transparent; ein einzelnes markiertes Wort bleibt deckend.
+MARK_RUN_ALPHA = FRAGE_BOX_ALPHA
 TEXT_POS = {"pos": "mitte"}  # mitte | unten (Text unter Gesicht/Kind, z. B. Story mit Person oder Kind in der Bildmitte)
 
 
@@ -510,11 +513,15 @@ def draw_text(draw, laid, colors, y, W, marker=True, only_color=None):
             lw = sum(it[3] + it[6] for it in line) + space * (len(line) - 1)
             x = (W - lw) / 2
             for i, (word, st, f, ww, tail, tf, tw) in enumerate(line):
-                if st in ("m", "hm") and marker and only_color is None:
-                    nxt = i + 1 < len(line) and line[i + 1][1] == st
+                if st in ("m", "hm") and marker and only_color is None and not (i and line[i - 1][1] == st):
+                    j = i  # Ende der markierten Wortgruppe in dieser Zeile
+                    while j + 1 < len(line) and line[j + 1][1] == st:
+                        j += 1
+                    run_w = sum(it[3] + it[6] for it in line[i:j + 1]) + space * (j - i) - line[j][6]
                     asc, desc = f.getmetrics()
-                    draw.rounded_rectangle((x - 6, y + asc * 0.18, x + ww + (space if nxt else 0) + 6, y + asc + desc * 0.6),
-                                           6, fill=colors.get("marker", PALETTE["marker"]))
+                    base_col = tuple(colors.get("marker", PALETTE["marker"]))[:3]
+                    draw.rounded_rectangle((x - 6, y + asc * 0.18, x + run_w + 6, y + asc + desc * 0.6), 6,
+                                           fill=base_col + ((MARK_RUN_ALPHA,) if j > i else (255,)))
                 fill = only_color or colors["h" if st == "hm" else st]
                 if only_color is not None and st in ("m", "hm"):
                     fill = (0, 0, 0, 0)  # markiertes Wort steht auf dem Marker, braucht keinen Schatten
@@ -585,6 +592,9 @@ def render_slide(img, slide, total, fonts, Image, ImageDraw, ImageFilter, scale,
         sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
         draw_text(ImageDraw.Draw(sh), laid, colors, y + 2, W, only_color=(0, 0, 0, 150))
         img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(5)))
+        # Auf einem RGBA-Bild ersetzt Pillow die Pixel statt zu mischen (die Box wäre nach convert("RGB") deckend).
+        # Darum erst RGB, dann mischt Draw(..., "RGBA") die halbtransparente Bordeaux-Fläche mit dem Foto (29.12.2026).
+        img = img.convert("RGB")
         draw = ImageDraw.Draw(img, "RGBA")  # RGBA: halbtransparente Frage-Box wird mit dem Foto gemischt
     draw_text(draw, laid, colors, y, W)
 
