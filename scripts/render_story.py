@@ -42,28 +42,20 @@ def choose_music(slot, total, datum, wanted):
             sys.exit(f"Unbekanntes Musikstück: {wanted}")
         if rec["dauer"] < total:
             sys.exit(f"{wanted} ist mit {rec['dauer']:.0f} s zu kurz für {total:.0f} s")
-        return rec, min(musik.erster_abschnitt(rec), max(0.0, rec["dauer"] - total))  # leisen Liedanfang überspringen
+        return rec, min(musik.bester_abschnitt(rec, slot), max(0.0, rec["dauer"] - total))  # frischer Ausschnitt, nie im Einblenden
     post = ROOT / "output" / f"{slot}.md"
     saeule = musik.saeule_aus_post(post.read_text(encoding="utf-8")) if post.exists() else None
-    p = musik.pick(slot, datum, saeule=saeule)
+    p = musik.pick(slot, datum, saeule=saeule, laenge=total)
     if p:
         rec = next(r for r in recs if r["id"] == p["id"])
         start = min(p["start"], max(0.0, rec["dauer"] - total))
         if rec["dauer"] >= total:
             return rec, start
-    # Ausweichen: Stück mit genug Länge, nicht an Nachbartagen verwendet (pick() hat sie schon aussortiert → hier nur Länge)
-    import datetime
-    day = datetime.date.fromisoformat(datum) if datum else datetime.date.today()
-    for r in sorted(recs, key=lambda r: len(r.get("verwendet", []))):
-        if r["dauer"] < total or not (ROOT / r["datei"]).exists() or not musik.erlaubt(r, saeule):
-            continue
-        if any(abs((day - datetime.date.fromisoformat(u["datum"])).days) <= musik.NACHBAR_TAGE for u in r.get("verwendet", [])):
-            continue
-        return r, 0.0
     sys.exit("Kein Musikstück mit genug Länge frei (medien/musik/).")
 
 
-def cmd(slide, out, music, start, D, gain_db, first, last):
+def cmd(slide, out, music, start, D, gain_db, first, last, size=(W, H)):
+    w, h = size
     fades = []
     if first:
         fades.append("afade=t=in:st=0:d=0.6")
@@ -73,7 +65,7 @@ def cmd(slide, out, music, start, D, gain_db, first, last):
     return ["ffmpeg", "-y", "-v", "error",
             "-loop", "1", "-framerate", "30", "-t", f"{D}", "-i", str(slide),
             "-ss", f"{start:.3f}", "-t", f"{D}", "-i", str(music),
-            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p",
+            "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,format=yuv420p",
             "-af", af, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-r", "30",
             "-c:a", "aac", "-b:a", "160k", "-t", f"{D}", "-movflags", "+faststart", str(out)]
 

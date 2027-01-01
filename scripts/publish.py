@@ -13,6 +13,8 @@ Facebook photo_stories), ohne Caption, im 9:16-Format, in der Reihenfolge der Sl
 Nimmt output/<slot>/slides/slide-*.png (sonst output/<slot>/bild-*.jpg) und die Caption aus
 output/<slot>.md (Abschnitt Agent 7). Bilder werden zu JPEG, bei Supabase Storage öffentlich
 abgelegt, von Meta abgeholt und danach wieder gelöscht.
+Test-Reels (Slot Vxx-R1 bis -R9, z. B. V01-R1): gehen immer als Instagram-Test-Reel raus (nur Nicht-Follower, nicht im
+Profilraster, nie auf Facebook). „Mit allen teilen“ tippt Pamina in der App.
 Nötig in .env: SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_BUCKET, IG_USER_ID, FB_PAGE_ID, META_SYSTEM_TOKEN.
 KI-Kennzeichnung: standardmässig an (is_ai_generated); aus mit --ohne-ki oder „KI-Kennzeichnung: nein“ im Post.
 Gibt nie einen Schlüssel oder Token aus. Nur Pillow und die Standardbibliothek.
@@ -32,6 +34,9 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kennzeichnung  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = "https://graph.facebook.com/v25.0"
 MAX_BYTES = 8 * 1024 * 1024
@@ -39,6 +44,11 @@ MAX_BYTES = 8 * 1024 * 1024
 
 class Fehler(Exception):
     pass
+
+
+def ist_testreel(slot):
+    """Slots Vxx-Rn (V = Versuch) sind immer Test-Reels, nie normale Posts."""
+    return bool(re.fullmatch(r"V\d{2}-R[1-9]", slot))
 
 
 # KI-Kennzeichnung („KI-Info“ bei Instagram, Parameter is_ai_generated, seit 06/2026 in der Content Publishing API).
@@ -133,8 +143,9 @@ def read_caption(slot):
     if not m:
         raise Fehler("Caption (Agent 7, '**Caption:**') nicht gefunden")
     cap = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
-    if not cap.startswith("Werbung 🤍"):
-        raise Fehler("Caption beginnt nicht mit der Kennzeichnung 'Werbung 🤍'")
+    kf = kennzeichnung.fehler(cap)
+    if kf:
+        raise Fehler(kf)
     if len(cap) > 2200:
         raise Fehler(f"Caption hat {len(cap)} Zeichen (Instagram-Maximum 2200)")
     return cap
@@ -149,6 +160,19 @@ def find_images(slot, files):
     if not imgs:
         raise Fehler(f"Keine Bilder in output/{slot}/slides/ (slide-*.png) oder output/{slot}/bild-*.jpg")
     return imgs
+
+
+def karussell_video(slot, slide1):
+    """Slide 1 als Video mit Musik (render_karussell.py) oder None. Bricht ab, wenn es nicht zur aktuellen Slide passt."""
+    v = ROOT / "output" / slot / "karussell-1.mp4"
+    if not v.exists():
+        return None
+    if v.stat().st_mtime < Path(slide1).stat().st_mtime:
+        raise Fehler(f"{v.name} ist älter als {Path(slide1).name}: render_karussell.py {slot} neu ausführen")
+    secs, w, h, ton = video_daten(v)
+    if not 3 <= secs <= 60 or not ton or not 0.8 - 0.005 <= w / h <= 1.91:
+        raise Fehler(f"{v.name}: {w}x{h}, {secs:.1f} s, {'mit' if ton else 'ohne'} Ton passt nicht für ein Karussell")
+    return v
 
 
 def to_jpeg(path, outdir, check_aspect=True):
@@ -232,8 +256,14 @@ def wait_ready(cid, token, what, tries=40):
     raise Fehler(f"Instagram-Container ({what}) nach {tries * 3 // 60} Minuten nicht fertig")
 
 
-def instagram_reel(ig_id, token, video_url, cover_url, caption, publish):
-    params = dict(media_type="REELS", video_url=video_url, caption=caption, share_to_feed="true")
+def instagram_reel(ig_id, token, video_url, cover_url, caption, publish, testreel=False):
+    params = dict(media_type="REELS", video_url=video_url, caption=caption)
+    if testreel:
+        # MANUAL: nur Pamina gibt ein Test-Reel fürs Profil frei („Mit allen teilen“ in der App), nie Instagram von selbst.
+        # Lehnt Meta das ab (z. B. unter 200 Follower), bricht es ab; es wird nie ersatzweise normal gepostet.
+        params["trial_params"] = json.dumps({"graduation_strategy": "MANUAL"})
+    else:
+        params["share_to_feed"] = "true"
     if cover_url:
         params["cover_url"] = cover_url
     cid = ig_container(ig_id, token, **params)["id"]
@@ -254,10 +284,12 @@ def instagram(ig_id, token, urls, caption, publish):
             raise Fehler("Ein Karussell braucht 2 bis 10 Bilder")
         kids = []
         for i, u in enumerate(urls, 1):
-            kids.append(graph("POST", f"{ig_id}/media", token, image_url=u, is_carousel_item="true")["id"])
-            print(f"  Bild {i}/{len(urls)}: Container angelegt")
+            video = u.endswith(".mp4")  # Slide mit Musik (render_karussell.py)
+            media = {"media_type": "VIDEO", "video_url": u} if video else {"image_url": u}
+            kids.append(graph("POST", f"{ig_id}/media", token, is_carousel_item="true", **media)["id"])
+            print(f"  {'Video' if video else 'Bild'} {i}/{len(urls)}: Container angelegt")
         for i, k in enumerate(kids, 1):
-            wait_ready(k, token, f"Bild {i}")
+            wait_ready(k, token, f"Slide {i}", tries=100)
         cid = ig_container(ig_id, token, media_type="CAROUSEL", children=",".join(kids), caption=caption)["id"]
     wait_ready(cid, token, "Beitrag")
     if not publish:
@@ -388,8 +420,8 @@ def facebook_stories(page_id, token, urls, publish=True):
 MAX_VIDEO = 45 * 1024 * 1024   # Supabase Free erlaubt 50 MB pro Datei
 
 
-def check_reel(path):
-    """Prüft reel.mp4 mit ffprobe: Länge 3-90 s, Hochformat, Grösse, Ton. Gibt (Sekunden, Breite, Höhe, Ton) zurück."""
+def video_daten(path):
+    """(Sekunden, Breite, Höhe, Ton) einer Videodatei, mit Grössenprüfung."""
     if not path.exists():
         raise Fehler(f"{path.relative_to(ROOT)} fehlt (erst render_reel.py ausführen)")
     if path.stat().st_size > MAX_VIDEO:
@@ -402,12 +434,17 @@ def check_reel(path):
     v = next((x for x in d.get("streams", []) if x.get("codec_type") == "video"), None)
     if not v:
         raise Fehler(f"{path.name}: kein Videostrom")
-    secs, w, h = float(d["format"]["duration"]), v["width"], v["height"]
+    return float(d["format"]["duration"]), v["width"], v["height"], any(x.get("codec_type") == "audio" for x in d["streams"])
+
+
+def check_reel(path):
+    """Prüft reel.mp4 mit ffprobe: Länge 3-90 s, Hochformat, Grösse, Ton. Gibt (Sekunden, Breite, Höhe, Ton) zurück."""
+    secs, w, h, ton = video_daten(path)
     if not 3 <= secs <= 90:
         raise Fehler(f"{path.name}: {secs:.1f} s (Reels: 3 bis 90 s)")
     if abs(w / h - 9 / 16) > 0.02:
         raise Fehler(f"{path.name}: {w}x{h} ist kein 9:16-Hochformat")
-    return secs, w, h, any(x.get("codec_type") == "audio" for x in d["streams"])
+    return secs, w, h, ton
 
 
 def main():
@@ -425,6 +462,9 @@ def main():
     AI_LABEL = not a.ohne_ki and ki_aus_post(a.slot)
     if a.test and a.publish:
         sys.exit("Entweder --test oder --publish.")
+    testreel = ist_testreel(a.slot)
+    if testreel and (a.fb or a.files):
+        sys.exit("Test-Reels gibt es nur auf Instagram und nur als Reel (ohne --fb und --files).")
 
     caption = read_caption(a.slot)
     tmp = Path(tempfile.mkdtemp(prefix="zr-publish-"))
@@ -432,7 +472,7 @@ def main():
     story = bool(re.search(r"-S[NPEH]?$", a.slot))
     sv = sorted((ROOT / "output" / a.slot).glob("story-*.mp4"),
                 key=lambda p: int(re.search(r"(\d+)", p.stem).group(1))) if story and not a.files and not a.bilder else []
-    jpgs, video, cover = [], None, None
+    jpgs, video, cover, kvideo = [], None, None, None
     if sv:
         for v in sv:
             secs, w, h, ton = check_reel(v)
@@ -458,6 +498,9 @@ def main():
                 raise Fehler(f"{p.name}: {size[0]}x{size[1]} ist kein 9:16-Hochformat (Stories)")
             jpgs.append(j)
             print(f"  {p.name} → JPEG {size[0]}x{size[1]}, {nbytes // 1024} KB")
+        kvideo = None if story or a.files or len(images) < 2 else karussell_video(a.slot, images[0])
+        if kvideo:
+            print(f"  Slide 1 auf Instagram als Video mit Musik ({kvideo.name})")
     print(f"Caption ({len(caption)} Zeichen): {caption[:90].replace(chr(10), ' ')}…")
     print("KI-Kennzeichnung: " + ("an (Instagram zeigt „KI-Info“)" if AI_LABEL else "aus"))
     if not (a.test or a.publish):
@@ -469,7 +512,7 @@ def main():
     if miss:
         raise Fehler(f".env: {', '.join(miss)} fehlt")
     if a.publish and not a.yes:
-        ziel = "Instagram pamina.best" + (" UND Facebook-Seite" if a.fb else "")
+        ziel = "Instagram pamina.best" + (" als TEST-REEL (nur Nicht-Follower)" if testreel else "") + (" UND Facebook-Seite" if a.fb else "")
         if input(f"\nJetzt wirklich auf {ziel} veröffentlichen? Tippe 'ja': ").strip().lower() != "ja":
             print("Abgebrochen, nichts veröffentlicht.")
             return
@@ -478,7 +521,7 @@ def main():
     st = Storage()
     try:
         print("\n1) Upload zu Supabase")
-        urls, vurl, curl = [], None, None
+        urls, vurl, curl, ig_urls = [], None, None, None
         if sv:
             for v in sv:
                 u = st.upload(v, a.slot)
@@ -497,16 +540,20 @@ def main():
                 u = st.upload(j, a.slot)
                 st.verify(u)
                 urls.append(u)
+            if kvideo:
+                u = st.upload(kvideo, a.slot)
+                st.verify(u)
+                ig_urls = [u] + urls[1:]
             print(f"  {len(urls)} Datei(en) hochgeladen, öffentlich abrufbar (JPEG geprüft)")
         print("2) Instagram" + (" (veröffentlichen)" if a.publish else " (nur Test, wird nicht veröffentlicht)"))
         if reel:
-            log["instagram"] = instagram_reel(ENV["IG_USER_ID"], token, vurl, curl, caption, a.publish)
+            log["instagram"] = instagram_reel(ENV["IG_USER_ID"], token, vurl, curl, caption, a.publish, testreel)
         elif sv:
             log["instagram"] = instagram_story_videos(ENV["IG_USER_ID"], token, urls, a.publish)
         elif story:
             log["instagram"] = instagram_stories(ENV["IG_USER_ID"], token, urls, a.publish)
         else:
-            log["instagram"] = instagram(ENV["IG_USER_ID"], token, urls, caption, a.publish)
+            log["instagram"] = instagram(ENV["IG_USER_ID"], token, ig_urls or urls, caption, a.publish)
         print("  " + (f"Veröffentlicht: {log['instagram'].get('link')}" if a.publish
                       else "Meta hat Medien und Container akzeptiert. Test bestanden."))
         if a.fb:
