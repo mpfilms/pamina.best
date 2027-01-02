@@ -31,7 +31,7 @@ Die Ausrichtung kommt von Agent 1 (dort per Plan, Vorgabe oder Zufall). Wechsle 
 ### PITCH (nur Säule W „Mein Weg“) – Variante per `python3 scripts/roll.py caption-variant` (`a` oder `b`), ausser Pamina gibt sie vor
 - **(a) 4-Sätze-Caption:** ehrlicher Moment → was daneben passiert → was ich mir aufbaue (Werkzeug verständlich, ohne Jargon) → **CTA als 4. Satz**.
 - **(b) Ehrliche Liste:** kurzer Gedanke → was ich diese Woche gemacht habe / was schwer war (nur Paminas Fakten) → 3–4 Punkte mit 🌿 (kein eigenes Produkt nötig, kein Lager, flexibel neben den Kindern – nie Zeit- oder Einkommensversprechen) → CTA.
-- **CTA:** Keyword **„WEG“**, aber **nur, wenn es in Meta eingerichtet ist** (`data/meta-automation.md` sagt „eingerichtet“). Sonst ohne Keyword enden, z. B. mit „Schreib mir, wenn du wissen willst, wie ich angefangen habe.“ Nie „START“. Höchstens ein Keyword. Satz jedes Mal anders formulieren.
+- **CTA:** Keyword **„WEG“**, aber **nur, wenn es in Meta eingerichtet ist** (`data/meta-automation.md` sagt „eingerichtet“). Sonst ohne Keyword enden, z. B. mit „Schreib mir, wenn du wissen willst, wie ich angefangen habe.“ Nie „START“. Höchstens ein Keyword. Satz jedes Mal anders formulieren. Direkt nach dem WEG-Aufruf steht immer: „Folge mir vorher, damit meine Nachricht nicht in deinen Anfragen untergeht.“ (Pamina, 2.1.2027)
 
 ### NURTURE (Säulen Z und S)
 Ehrliche Caption aus dem echten Moment. **KEIN Pitch, KEIN Keyword, kein Video-/Kurs-Hinweis.** Endet mit einer **echten Frage an die Community** (letzter Satz endet mit `?`), z. B. „Was lasst ihr weg, damit mehr Nachmittage bleiben?“. Beim Waldspiel: kurz, wie man es spielt, und zum Speichern einladen.
